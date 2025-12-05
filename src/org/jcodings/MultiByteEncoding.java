@@ -20,8 +20,9 @@
 package org.jcodings;
 
 import org.jcodings.ascii.AsciiTables;
-import org.jcodings.exception.EncodingException;
-import org.jcodings.exception.ErrorMessages;
+import org.jcodings.exception.ErrorCodes;
+
+import static java.lang.Integer.toUnsignedLong;
 
 public abstract class MultiByteEncoding extends AbstractEncoding {
 
@@ -51,13 +52,6 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
 
     protected final int missing(int b, int delta) {
         return missing(EncLen[b] - delta);
-    }
-
-    protected final int safeLengthForUptoFourGreatedThan127(byte[]bytes, int p ,int end) {
-        int b = bytes[p] & 0xff;
-        int s = TransZero[b];
-        if (s < 0) return s == A ? 1 : CHAR_INVALID;
-        return lengthForTwoUptoFour(bytes, p, end, b, s);
     }
 
     protected final int safeLengthForUptoFour(byte[]bytes, int p ,int end) {
@@ -130,6 +124,11 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
         return n;
     }
 
+    @Override
+    public int caseMap(IntHolder flagP, byte[] bytes, IntHolder pp, int end, byte[] to, int toP, int toEnd) {
+        return asciiOnlyCaseMap(flagP, bytes, pp, end, to, toP, toEnd);
+    }
+
     protected final int mbnMbcCaseFold(int flag, byte[]bytes, IntHolder pp, int end, byte[]lower) {
         int p = pp.value;
         int lowerP = 0;
@@ -171,7 +170,7 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
         }
         bytes[p_++] = (byte)(code & 0xff);
 
-        if (length(bytes, p, p_) != (p_ - p)) throw new EncodingException(ErrorMessages.ERR_INVALID_CODE_POINT_VALUE);
+        if (length(bytes, p, p_) != (p_ - p)) return ErrorCodes.ERR_INVALID_CODE_POINT_VALUE;
         return p_ - p;
     }
 
@@ -182,12 +181,12 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
         if ((code & 0xff00) != 0 || p_ != p)    bytes[p_++] = (byte)((code >>> 8) & 0xff);
         bytes[p_++] = (byte)(code & 0xff);
 
-        if (length(bytes, p, p_) != (p_ - p)) throw new EncodingException(ErrorMessages.ERR_INVALID_CODE_POINT_VALUE);
+        if (length(bytes, p, p_) != (p_ - p)) return ErrorCodes.ERR_INVALID_CODE_POINT_VALUE;
         return p_ - p;
     }
 
     protected final boolean mb2IsCodeCType(int code, int ctype) {
-        if ((code & 0xFFFFFFFFL) < 128) { // unsigned 32-bit
+        if (toUnsignedLong(code) < 128) { // unsigned 32-bit
             return isCodeCTypeInternal(code, ctype); // configured with ascii
         } else {
             if (isWordGraphPrint(ctype)) {
@@ -202,6 +201,7 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
     }
 
     /* onigenc_strlen */
+    @Override
     public int strLength(byte[]bytes, int p, int end) {
         int n = 0;
         int q = p;
@@ -212,6 +212,7 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
         return n;
     }
 
+    @Override
     public int strCodeAt(byte[]bytes, int p, int end, int index) {
         int n = 0;
         int q = p;
@@ -221,5 +222,9 @@ public abstract class MultiByteEncoding extends AbstractEncoding {
             n++;
         }
         return -1;
+    }
+
+    public static boolean isInRange(int code, int from, int to) {
+        return code - from >= 0 && to - code >= 0;
     }
 }

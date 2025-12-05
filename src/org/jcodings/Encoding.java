@@ -24,6 +24,7 @@ import java.nio.charset.Charset;
 import org.jcodings.ascii.AsciiTables;
 import org.jcodings.constants.CharacterType;
 import org.jcodings.exception.EncodingException;
+import org.jcodings.exception.EncodingError;
 import org.jcodings.exception.ErrorMessages;
 import org.jcodings.exception.InternalException;
 import org.jcodings.util.BytesHash;
@@ -33,15 +34,18 @@ public abstract class Encoding implements Cloneable {
     private static int count;
 
     protected final int minLength, maxLength;
-    protected final boolean isFixedWidth, isSingleByte, isAsciiCompatible;
+    private final boolean isFixedWidth, isSingleByte;
+    private boolean isAsciiCompatible;
+    protected boolean isUnicode = false, isUTF8 = false;
 
-    protected byte[]name;
-    protected int hashCode;
+    private byte[]name;
+    private int hashCode;
     private int index;
-    protected Charset charset = null;
-    protected boolean isDummy;
+    private Charset charset = null;
+    private boolean isDummy = false;
+    private String stringName;
 
-    protected Encoding(String name, int minLength, int maxLength, boolean isDummy) {
+    protected Encoding(String name, int minLength, int maxLength) {
         setName(name);
 
         this.minLength = minLength;
@@ -50,31 +54,29 @@ public abstract class Encoding implements Cloneable {
         this.isSingleByte = isFixedWidth && minLength == 1;
         this.index = count++;
 
-        this.isDummy = isDummy;
-        this.isAsciiCompatible = minLength == 1 && !isDummy;
-    }
-
-    protected Encoding(String name, int minLength, int maxLength) {
-        this(name, minLength, maxLength, false);
+        this.isAsciiCompatible = minLength == 1;
     }
 
     protected final void setName(String name) {
         this.name = name.getBytes();
         this.hashCode = BytesHash.hashCode(this.name, 0, this.name.length);
+        this.stringName = name;
     }
 
     protected final void setName(byte[]name) {
         this.name = name;
         this.hashCode = BytesHash.hashCode(this.name, 0, this.name.length);
+        this.stringName = new String(name);
     }
 
-    protected final void setDummy(boolean dummy) {
-        this.isDummy = dummy;
+    protected final void setDummy() {
+        isDummy = true;
+        isAsciiCompatible = false;
     }
 
     @Override
     public final String toString() {
-        return new String(name);
+        return stringName;
     }
 
     @Override
@@ -103,40 +105,50 @@ public abstract class Encoding implements Cloneable {
         return isAsciiCompatible;
     }
 
+    public final boolean isUnicode() {
+        return isUnicode;
+    }
+
+    public final boolean isUTF8() {
+        return isUTF8;
+    }
+
     /**
      * If this encoding is capable of being represented by a Java Charset
-     * then provide it.
+     * then provide it. Otherwise this will raise a CharsetNotFound error via the JDK APIs.
+     *
+     * To reduce cases like jruby/jruby#4716, we always attempt to find a charset here, and default to using the
+     * encoding name which is never null. Either the encoding will exist in the JDK or it will fail hard, rather
+     * than propagating a null Charset. Encodings with names different than those found in the JDK can override
+     * this getCharsetName to provide that name or getCharset to return the right Charset.
      */
     public Charset getCharset() {
-        if (!isDummy() && charset == null && getCharsetName() != null) {
+        if (charset == null) {
             charset = Charset.forName(getCharsetName());
         }
 
         return charset;
     }
 
+    /**
+     * The name of the equivalent Java Charset for this encoding.
+     *
+     * Defaults to the name of the encoding. Subclasses can override this to provide a different name.
+     *
+     * @return the name of the equivalent Java Charset for this encoding
+     */
     public String getCharsetName() {
-        // Enebo: I thought about just defaulting this to getName(), but then
-        // for encodings which are unlikely to have charsets will constantly be
-        // Charset.forName(), which seems like it would dramatically slow down
-        // in that case over just getting a null back.  So we are only overriding
-        // based on very likely charsets.
-        return null;
+        return stringName;
     }
 
-    public Encoding replicate(byte[]name) {
-        return replicate(name, false);
-    }
-
-    public Encoding replicate(byte[]name, boolean dummy) {
+    Encoding replicate(byte[]name) {
         try {
             Encoding clone = (Encoding)clone();
             clone.setName(name);
-            clone.setDummy(dummy);
             clone.index = count++;
             return clone;
         } catch (CloneNotSupportedException cnse){
-            throw new EncodingException(ErrorMessages.ERR_COULD_NOT_REPLICATE, new String(name));
+            throw new EncodingException(EncodingError.ERR_COULD_NOT_REPLICATE, new String(name));
         }
     }
 
@@ -159,9 +171,9 @@ public abstract class Encoding implements Cloneable {
      *
      * @return
      *  0               Never
-     *  > 0             Valid character, length returned
+     *  &gt; 0             Valid character, length returned
      *  -1              Illegal/malformed character
-     *  < -1 (-1 - n)   Number of missing bytes for character in p...end range
+     *  &lt; -1 (-1 - n)   Number of missing bytes for character in p...end range
      *
      * Oniguruma equivalent: <code>mbc_enc_len</code>
      * modified for 1.9 purposes,
@@ -178,6 +190,7 @@ public abstract class Encoding implements Cloneable {
     }
 
     /* ONIGENC_MBC_MAXLEN_DIST */
+    @Deprecated
     public final int maxLengthDistance() {
         return maxLength();
     }
@@ -300,6 +313,12 @@ public abstract class Encoding implements Cloneable {
      * Oniguruma equivalent: <code>is_allowed_reverse_match</code>
      */
     public abstract boolean isReverseMatchAllowed(byte[]bytes, int p, int end);
+
+    /**
+     *
+     * Oniguruma equivalent: <code>case_map</code>
+     */
+    public abstract int caseMap(IntHolder flagP, byte[]bytes, IntHolder pp, int end, byte[]to, int toP, int toEnd);
 
     /* onigenc_get_right_adjust_char_head / ONIGENC_LEFT_ADJUST_CHAR_HEAD */
     public final int rightAdjustCharHead(byte[]bytes, int p, int s, int end) {
@@ -530,6 +549,7 @@ public abstract class Encoding implements Cloneable {
                ctype == CharacterType.PRINT;
     }
 
+    @Deprecated
     public final int mbcodeStartPosition() {
         return minLength() > 1 ? 0 : 0x80;
     }
@@ -545,28 +565,16 @@ public abstract class Encoding implements Cloneable {
     public static final byte NEW_LINE = (byte)0x0a;
 
     public static Encoding load(String name) {
-        return loadDummyOrEncoding(name, false);
+        return load(name, "org.jcodings.specific");
     }
 
-    public static Encoding loadForDummy(String name) {
-        return loadDummyOrEncoding(name, true);
-    }
-
-    private static Encoding loadDummyOrEncoding(String name, boolean dummy) {
-        String encClassName = "org.jcodings.specific." + name + "Encoding";
+    public static Encoding load(String name, String pkg) {
+        String encClassName = pkg + "." + name + "Encoding";
         Class<?> encClass;
         try {
             encClass = Class.forName(encClassName);
         } catch (ClassNotFoundException cnfe) {
             throw new InternalException(ErrorMessages.ERR_ENCODING_CLASS_DEF_NOT_FOUND, encClassName);
-        }
-
-        if (dummy) {
-            try {
-                return (Encoding) encClass.getField("DUMMY").get(encClass);
-            } catch (Exception e) {
-                // try to fall back on normal instance
-            }
         }
 
         try {

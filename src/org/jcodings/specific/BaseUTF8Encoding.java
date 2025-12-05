@@ -22,15 +22,17 @@ package org.jcodings.specific;
 import org.jcodings.Config;
 import org.jcodings.IntHolder;
 import org.jcodings.ascii.AsciiTables;
-import org.jcodings.exception.EncodingException;
-import org.jcodings.exception.ErrorMessages;
+import org.jcodings.exception.ErrorCodes;
 import org.jcodings.unicode.UnicodeEncoding;
+
+import static java.lang.Integer.toUnsignedLong;
 
 abstract class BaseUTF8Encoding extends UnicodeEncoding {
     static final boolean USE_INVALID_CODE_SCHEME = true;
 
     protected BaseUTF8Encoding(int[]EncLen, int[][]Trans) {
-        super("UTF-8", 1, 6, EncLen, Trans);
+        super("UTF-8", 1, 4, EncLen, Trans);
+        isUTF8 = true;
     }
 
     @Override
@@ -62,7 +64,8 @@ abstract class BaseUTF8Encoding extends UnicodeEncoding {
 
     private static final int INVALID_CODE_FE = 0xfffffffe;
     private static final int INVALID_CODE_FF = 0xffffffff;
-    // private static final int VALID_CODE_LIMIT = 0x7fffffff;
+    private static final int VALID_CODE_LIMIT = 0x0010ffff;
+
     @Override
     public int codeToMbcLength(int code) {
         if ((code & 0xffffff80) == 0) {
@@ -71,18 +74,14 @@ abstract class BaseUTF8Encoding extends UnicodeEncoding {
             return 2;
         } else if ((code & 0xffff0000) == 0) {
             return 3;
-        } else if ((code & 0xffe00000) == 0) {
+        } else if (toUnsignedLong(code) <= VALID_CODE_LIMIT) {
             return 4;
-        } else if ((code & 0xfc000000) == 0) {
-            return 5;
-        } else if ((code & 0x80000000) == 0) {
-            return 6;
         } else if (USE_INVALID_CODE_SCHEME && code == INVALID_CODE_FE) {
             return 1;
         } else if (USE_INVALID_CODE_SCHEME && code == INVALID_CODE_FF) {
             return 1;
         } else {
-            throw new EncodingException(ErrorMessages.ERR_INVALID_CODE_POINT_VALUE);
+            return ErrorCodes.ERR_TOO_BIG_WIDE_CHAR_VALUE;
         }
     }
 
@@ -109,11 +108,11 @@ abstract class BaseUTF8Encoding extends UnicodeEncoding {
     }
 
     static byte trailS(int code, int shift) {
-        return (byte)((((code) >>> (shift)) & 0x3f) | 0x80);
+        return (byte)(((code >>> shift) & 0x3f) | 0x80);
     }
 
     static byte trail0(int code) {
-        return (byte)(((code) & 0x3f) | 0x80);
+        return (byte)((code & 0x3f) | 0x80);
     }
 
     @Override
@@ -128,19 +127,8 @@ abstract class BaseUTF8Encoding extends UnicodeEncoding {
             } else if ((code & 0xffff0000) == 0) {
                 bytes[p_++] = (byte)(((code >>> 12) & 0x0f) | 0xe0);
                 bytes[p_++] = trailS(code, 6);
-            } else if ((code & 0xffe00000) == 0) {
+            } else if (toUnsignedLong(code) <= VALID_CODE_LIMIT) {
                 bytes[p_++] = (byte)(((code >>> 18) & 0x07) | 0xf0);
-                bytes[p_++] = trailS(code, 12);
-                bytes[p_++] = trailS(code, 6);
-            } else if ((code & 0xfc000000) == 0) {
-                bytes[p_++] = (byte)(((code >>> 24) & 0x03) | 0xf8);
-                bytes[p_++] = trailS(code, 18);
-                bytes[p_++] = trailS(code, 12);
-                bytes[p_++] = trailS(code, 6);
-            } else if ((code & 0x80000000) == 0) {
-                bytes[p_++] = (byte)(((code >>> 30) & 0x01) | 0xfc);
-                bytes[p_++] = trailS(code, 24);
-                bytes[p_++] = trailS(code, 18);
                 bytes[p_++] = trailS(code, 12);
                 bytes[p_++] = trailS(code, 6);
             } else if (USE_INVALID_CODE_SCHEME && code == INVALID_CODE_FE) {
@@ -150,11 +138,11 @@ abstract class BaseUTF8Encoding extends UnicodeEncoding {
                 bytes[p_] = (byte)0xff;
                 return 1;
             } else {
-                throw new EncodingException(ErrorMessages.ERR_TOO_BIG_WIDE_CHAR_VALUE);
+                return ErrorCodes.ERR_TOO_BIG_WIDE_CHAR_VALUE;
             }
             bytes[p_++] = trail0(code);
             return p_ - p;
-          }
+        }
     }
 
     // utf8_mbc_case_fold
@@ -166,9 +154,9 @@ abstract class BaseUTF8Encoding extends UnicodeEncoding {
         if (isMbcAscii(bytes[p])) {
 
             if (Config.USE_UNICODE_CASE_FOLD_TURKISH_AZERI) {
-                if ((flag & Config.ENC_CASE_FOLD_TURKISH_AZERI) != 0) {
+                if ((flag & Config.CASE_FOLD_TURKISH_AZERI) != 0) {
                     if (bytes[p] == (byte)0x49) {
-                        fold[foldP++] = (byte)0xc4l;
+                        fold[foldP++] = (byte)0xc4;
                         fold[foldP] = (byte)0xb1;
                         pp.value++;
                         return 2;

@@ -331,7 +331,7 @@ public final class EConv implements EConvFlags {
             if (inBuf.bytes != null && inBuf.dataStart != inBuf.dataEnd) {
                 if (outStop - outPtr.p < inBuf.dataEnd - inBuf.dataStart) {
                     len = outStop - outPtr.p;
-                    System.arraycopy(inBuf, inBuf.dataStart, out, outPtr.p, len);
+                    System.arraycopy(inBuf.bytes, inBuf.dataStart, out, outPtr.p, len);
                     outPtr.p = outStop;
                     inBuf.dataStart += len;
                     return convertInternalResult(EConvResult.DestinationBufferFull, null);
@@ -395,7 +395,7 @@ public final class EConv implements EConvFlags {
             Ptr inDataStartPtr = new Ptr(inBuf.dataStart);
             res = transConv(inBuf.bytes, inDataStartPtr, inBuf.dataEnd, out, outPtr, outStop, (flags & ~AFTER_OUTPUT) | PARTIAL_INPUT, resultPosition);
             inBuf.dataStart = inDataStartPtr.p;
-            if (!res.isSourceBufferEmpty()) return convertInternalResult(EConvResult.SourceBufferEmpty, resultPosition);
+            if (!res.isSourceBufferEmpty()) return convertInternalResult(res, resultPosition);
         }
 
         if (hasOutput && (flags & AFTER_OUTPUT) != 0 && inPtr.p != inStop) {
@@ -622,10 +622,7 @@ public final class EConv implements EConvFlags {
             buf = new Buffer();
             buf.allocate(need);
         } else if (buf.bytes == null) {
-            buf.bytes = new byte[need];
-            buf.dataStart = 0;
-            buf.dataEnd = 0;
-            buf.bufEnd = need;
+            buf.allocate(need);
         } else if ((buf.bufEnd - buf.dataEnd) < need) {
             // try to compact buffer by moving data portion back to bufStart
             System.arraycopy(buf.bytes, buf.dataStart, buf.bytes, buf.bufStart, buf.dataEnd - buf.dataStart);
@@ -735,6 +732,11 @@ public final class EConv implements EConvFlags {
             if (entry.getTranscoder() != null) transcoders[n++] = entry.getTranscoder();
         }
 
+        if ((flags & LF_NEWLINE_DECORATOR) != 0) {
+            TranscoderDB.Entry entry = TranscoderDB.getEntry(NULL_STRING, "lf_newline".getBytes());
+            if (entry.getTranscoder() != null) transcoders[n++] = entry.getTranscoder();
+        }
+
         int nTrans = numTranscoders;
         int j = 0;
         for (int i = 0; i < nTrans; i++) {
@@ -803,7 +805,7 @@ public final class EConv implements EConvFlags {
         final int p2 = 0;
         final int len2;
 
-        if (caseInsensitiveEquals(encname, encname2)) {
+        if (encname2.length == 0 || caseInsensitiveEquals(encname, encname2)) {
             str2 = new byte[len];
             System.arraycopy(str, p, str2, 0, len); // ??
             len2 = len;
@@ -854,7 +856,6 @@ public final class EConv implements EConvFlags {
         EConv ec2 = (EConv)other;
         int i;
 
-        if (ec2 == null) return false;
         if (ec1.source != ec2.source &&
                 !Arrays.equals(ec1.source, ec2.source))
             return false;

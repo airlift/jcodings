@@ -21,11 +21,9 @@ package org.jcodings.specific;
 
 import org.jcodings.CanBeTrailTableEncoding;
 import org.jcodings.CodeRange;
-import org.jcodings.Config;
 import org.jcodings.IntHolder;
 import org.jcodings.ascii.AsciiTables;
 import org.jcodings.constants.CharacterType;
-import org.jcodings.exception.EncodingException;
 import org.jcodings.exception.ErrorCodes;
 import org.jcodings.exception.ErrorMessages;
 import org.jcodings.exception.InternalException;
@@ -50,7 +48,7 @@ abstract class BaseSJISEncoding extends CanBeTrailTableEncoding {
     @Override
     public int codeToMbcLength(int code) {
         if (code < 256) {
-            return SjisEncLen[code] == 1 ? 1 : 0;
+            return SjisEncLen[code] == 1 ? 1 : ErrorCodes.ERR_INVALID_CODE_POINT_VALUE;
         } else if (code <= 0xffff) {
             int low = code & 0xff;
             if (!SJIS_ISMB_TRAIL(low)) {
@@ -74,9 +72,29 @@ abstract class BaseSJISEncoding extends CanBeTrailTableEncoding {
         return p_ - p;
     }
 
+    private static int getLowerCase(int code) {
+        if (isInRange(code, 0x8260, 0x8279)) {
+            return code + 0x0021;
+        } else if (isInRange(code, 0x839f, 0x83b6)) {
+            return code + 0x0020;
+        } else if (isInRange(code, 0x8440, 0x8460)) {
+            int d = code >= 0x844f ? 1 : 0;
+            return code + (0x0030 + d);
+        }
+        return code;
+    }
+
     @Override
     public int mbcCaseFold(int flag, byte[]bytes, IntHolder pp, int end, byte[]lower) {
-        return mbnMbcCaseFold(flag, bytes, pp, end, lower);
+        if (isAscii(bytes[pp.value])) {
+            return asciiMbcCaseFold(flag, bytes, pp, end, lower);
+        } else {
+            int lowerP = 0;
+            int code = getLowerCase(mbcToCode(bytes, pp.value, end));
+            int len = codeToMbc(code, lower, lowerP);
+            pp.value += len;
+            return len;
+        }
     }
 
     private static final int CR_Hiragana[] = {
@@ -122,11 +140,7 @@ abstract class BaseSJISEncoding extends CanBeTrailTableEncoding {
                 return isCodeCTypeInternal(code, ctype);
             } else {
                 if (isWordGraphPrint(ctype)) {
-                    if (Config.VANILLA) {
-                        return codeToMbcLength(code) > 1;
-                    } else {
-                        return true;
-                    }
+                    return true;
                 }
             }
         } else {

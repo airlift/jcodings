@@ -19,6 +19,7 @@
  */
 package org.jcodings.util;
 
+import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,11 +28,11 @@ import org.jcodings.exception.InternalException;
 
 public class ArrayReader {
 
-    static DataInputStream openStream(String name) {
+    public static DataInputStream openStream(String name) {
         String entry = "/tables/" + name + ".bin";
         InputStream is = ArrayReader.class.getResourceAsStream(entry);
         if (is == null) throw new InternalException("entry: " + entry + " not found");
-        return new DataInputStream(is);
+        return new DataInputStream(new BufferedInputStream(is));
     }
 
     public static byte[] readByteArray(String name) {
@@ -43,12 +44,17 @@ public class ArrayReader {
                 bytes[i] = dis.readByte();
             }
             checkAvailable(dis, name);
-            dis.close();
             return bytes;
         } catch (IOException ioe) {
             decorate(ioe, name);
-            return null;
+        } finally {
+            try {
+                dis.close();
+            } catch (IOException ex) {
+                // ignore
+            }
         }
+        return null;
     }
 
     public static int[] readIntArray(String name) {
@@ -60,12 +66,17 @@ public class ArrayReader {
                 ints[i] = dis.readInt();
             }
             checkAvailable(dis, name);
-            dis.close();
             return ints;
         } catch (IOException ioe) {
             decorate(ioe, name);
-            return null;
-        }
+        } finally {
+            try {
+                dis.close();
+            } catch (IOException ex) {
+                // ignore
+            }
+       }
+       return null;
     }
 
     public static int[][] readNestedIntArray(String name) {
@@ -81,14 +92,18 @@ public class ArrayReader {
                     iints[k] = dis.readInt();
                 }
             }
-
             checkAvailable(dis, name);
-            dis.close();
             return ints;
         } catch (IOException ioe) {
             decorate(ioe, name);
-            return null;
+        } finally {
+            try {
+                dis.close();
+            } catch (IOException ex) {
+                // ignore
+            }
         }
+        return null;
     }
 
     static void checkAvailable(DataInputStream dis, String name) throws IOException {

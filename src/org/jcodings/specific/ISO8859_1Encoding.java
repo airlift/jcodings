@@ -21,7 +21,10 @@ package org.jcodings.specific;
 
 import org.jcodings.ApplyAllCaseFoldFunction;
 import org.jcodings.CaseFoldCodeItem;
+import org.jcodings.Config;
 import org.jcodings.ISOEncoding;
+import org.jcodings.IntHolder;
+import org.jcodings.constants.CharacterType;
 
 public final class ISO8859_1Encoding extends ISOEncoding {
 
@@ -41,48 +44,82 @@ public final class ISO8859_1Encoding extends ISOEncoding {
         int b = bytes[p] & 0xff;
 
         if (0x41 <= b && b <= 0x5a) {
-            CaseFoldCodeItem item0 = new CaseFoldCodeItem(1, 1, new int[]{b + 0x20});
+            CaseFoldCodeItem item0 = CaseFoldCodeItem.create(1, b + 0x20);
 
             if (b == 0x53 && end > p + 1 &&
                (bytes[p+1] == (byte)0x53 || bytes[p+1] == (byte)0x73)) { /* ss */
-                CaseFoldCodeItem item1 = new CaseFoldCodeItem(2, 1, new int[]{0xdf});
+                CaseFoldCodeItem item1 = CaseFoldCodeItem.create(2, SHARP_s);
 
                 return new CaseFoldCodeItem[]{item0, item1};
             } else {
                 return new CaseFoldCodeItem[]{item0};
             }
         } else if (0x61 <= b && b <= 0x7a) {
-            CaseFoldCodeItem item0 = new CaseFoldCodeItem(1, 1, new int[]{b - 0x20});
+            CaseFoldCodeItem item0 = CaseFoldCodeItem.create(1, b - 0x20);
 
             if (b == 0x73 && end > p + 1 &&
                (bytes[p+1] == (byte)0x73 || bytes[p+1] == (byte)0x53)) { /* ss */
-                CaseFoldCodeItem item1 = new CaseFoldCodeItem(2, 1, new int[]{0xdf});
+                CaseFoldCodeItem item1 = CaseFoldCodeItem.create(2, SHARP_s);
                 return new CaseFoldCodeItem[]{item0, item1};
             } else {
                 return new CaseFoldCodeItem[]{item0};
             }
 
         } else if (0xc0 <= b && b <= 0xcf) {
-            return new CaseFoldCodeItem[]{new CaseFoldCodeItem(1, 1, new int[]{b + 0x20})};
-        } else if (0xd0 <= b && b <= 0xdf) {
-            if (b == 0xdf) {
-                CaseFoldCodeItem item0 = new CaseFoldCodeItem(1, 2, new int[]{'s', 's'});
-                CaseFoldCodeItem item1 = new CaseFoldCodeItem(1, 2, new int[]{'S', 'S'});
-                CaseFoldCodeItem item2 = new CaseFoldCodeItem(1, 2, new int[]{'s', 'S'});
-                CaseFoldCodeItem item3 = new CaseFoldCodeItem(1, 2, new int[]{'S', 's'});
+            return new CaseFoldCodeItem[]{CaseFoldCodeItem.create(1, b + 0x20)};
+        } else if (0xd0 <= b && b <= SHARP_s) {
+            if (b == SHARP_s) {
+                CaseFoldCodeItem item0 = CaseFoldCodeItem.create(1, 's', 's');
+                CaseFoldCodeItem item1 = CaseFoldCodeItem.create(1, 'S', 'S');
+                CaseFoldCodeItem item2 = CaseFoldCodeItem.create(1, 's', 'S');
+                CaseFoldCodeItem item3 = CaseFoldCodeItem.create(1, 'S', 's');
 
                 return new CaseFoldCodeItem[]{item0, item1, item2, item3};
             } else if (b != 0xd7) {
-                return new CaseFoldCodeItem[]{new CaseFoldCodeItem(1, 1, new int[]{b + 0x20})};
+                return new CaseFoldCodeItem[]{CaseFoldCodeItem.create(1, b + 0x20)};
             }
         } else if (0xe0 <= b && b <= 0xef) {
-            return new CaseFoldCodeItem[]{new CaseFoldCodeItem(1, 1, new int[]{b - 0x20})};
+            return new CaseFoldCodeItem[]{CaseFoldCodeItem.create(1, b - 0x20)};
         } else if (0xf0 <= b && b <= 0xfe) {
             if (b != 0xf7) {
-                return new CaseFoldCodeItem[]{new CaseFoldCodeItem(1, 1, new int[]{b - 0x20})};
+                return new CaseFoldCodeItem[]{CaseFoldCodeItem.create(1, b - 0x20)};
             }
         }
-        return EMPTY_FOLD_CODES;
+        return CaseFoldCodeItem.EMPTY_FOLD_CODES;
+    }
+
+    @Override
+    public int caseMap(IntHolder flagP, byte[] bytes, IntHolder pp, int end, byte[] to, int toP, int toEnd) {
+        int toStart = toP;
+        int flags = flagP.value;
+
+        while (pp.value < end && toP < toEnd) {
+            int code = bytes[pp.value++] & 0xff;
+            if (code == SHARP_s) {
+                if ((flags & Config.CASE_UPCASE) != 0) {
+                    flags |= Config.CASE_MODIFIED;
+                    to[toP++] = 'S';
+                    code = (flags & Config.CASE_TITLECASE) != 0 ? 's' : 'S';
+                } else if ((flags & Config.CASE_FOLD) != 0) {
+                    flags |= Config.CASE_MODIFIED;
+                    to[toP++] = 's';
+                    code = 's';
+                }
+            } else if ((ISO8859_1CtypeTable[code] & CharacterType.BIT_UPPER) != 0 && (flags & (Config.CASE_DOWNCASE | Config.CASE_FOLD)) != 0) {
+                flags |= Config.CASE_MODIFIED;
+                code += 0x20;
+            } else if (code == 0xAA || code == 0xBA || code == 0xB5 || code == 0xFF) {
+            } else if ((ISO8859_1CtypeTable[code] & CharacterType.BIT_LOWER) != 0 && (flags & Config.CASE_UPCASE) != 0) {
+                flags |= Config.CASE_MODIFIED;
+                code -= 0x20;
+            }
+            to[toP++] = (byte)code;
+            if ((flags & Config.CASE_TITLECASE) != 0) {
+                flags ^= (Config.CASE_UPCASE | Config.CASE_DOWNCASE | Config.CASE_TITLECASE);
+            }
+        }
+        flagP.value = flags;
+        return toP - toStart;
     }
 
     static final short ISO8859_1CtypeTable[] = {

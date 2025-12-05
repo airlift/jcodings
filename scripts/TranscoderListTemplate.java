@@ -20,13 +20,21 @@
 package org.jcodings.transcode;
 
 import org.jcodings.transcode.Transcoder.GenericTranscoderEntry;
+import org.jcodings.transcode.specific.*;
 
 final class TranscoderList {
-    static final String[][] LIST = new String[][] {
+    static void load() {
 %{list}
     };
 
     static final GenericTranscoderEntry[] GENERIC_LIST = new GenericTranscoderEntry[] {
 %{generic}
     };
+
+    public static Transcoder getInstance(String name) {
+        switch (name) {
+%{switch}
+            default: return Transcoder.load(name);
+        }
+    }
 }

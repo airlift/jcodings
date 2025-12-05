@@ -4,12 +4,36 @@ import org.jcodings.transcode.specific.From_UTF8_MAC_Transcoder;
 
 import java.util.Arrays;
 
+import static java.lang.Byte.toUnsignedInt;
+import static java.lang.Integer.toUnsignedLong;
+
 /**
  * Created by headius on 3/4/14.
  */
 public class TranscodeFunctions {
     public static final int BE = 1;
     public static final int LE = 2;
+
+    public static int funSoToCESU8(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
+        long scalar = ((toUnsignedInt(s[sStart+0]) & 0x07) << 18) | ((toUnsignedInt(s[sStart+1]) & 0x3F) << 12) | ((toUnsignedInt(s[sStart+2]) & 0x3F) << 6) | (toUnsignedInt(s[sStart+3]) & 0x3F);
+        scalar -= 0x10000;
+        o[oStart+0] = (byte)0xED;
+        o[oStart+1] = (byte)(0xA0 | (scalar >> 16));
+        o[oStart+2] = (byte)(0x80 | ((scalar >> 10) & 0x3F));
+        o[oStart+3] = (byte)0xED;
+        o[oStart+4] = (byte)(0xB0 | ((scalar >> 6) & 0x0F));
+        o[oStart+5] = (byte)(0x80 | (scalar & 0x3F));
+        return 6;
+    }
+
+    public static int funSoFromCESU8(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
+        long scalar = (((toUnsignedInt(s[sStart+1]) & 0x0F) << 16) | ((toUnsignedInt(s[sStart+2]) & 0x3F) << 10) | ((toUnsignedInt(s[sStart+4]) & 0x0F) << 6) | (toUnsignedInt(s[sStart+5]) & 0x3F)) + 0x10000;
+        o[oStart+0] = (byte)(0xF0 | (scalar >> 18));
+        o[oStart+1] = (byte)(0x80 | ((scalar >> 12) & 0x3F));
+        o[oStart+2] = (byte)(0x80 | ((scalar >> 6) & 0x3F));
+        o[oStart+3] = (byte)(0x80 | (scalar & 0x3F));
+        return 4;
+    }
 
     public static int funSoToUTF16(byte[] statep, byte[] sBytes, int sStart, int l, byte[] o, int oStart, int osize) {
         int sp = 0;
@@ -23,7 +47,7 @@ public class TranscodeFunctions {
     }
 
     public static int funSoToUTF16BE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         int s1, s2, s3;
 
         if ((s0 & 0x80) == 0) {
@@ -31,20 +55,20 @@ public class TranscodeFunctions {
             o[oStart + 1] = (byte)s0;
             return 2;
         } else if ((s0 & 0xE0) == 0xC0) {
-            s1 = s[sStart+1] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
             o[oStart] = (byte)((s0 >> 2) & 0x07);
             o[oStart + 1] = (byte)(((s0 & 0x03) << 6) | (s1 & 0x3F));
             return 2;
         } else if ((s0 & 0xF0) == 0xE0) {
-            s1 = s[sStart+1] & 0xFF;
-            s2 = s[sStart+2] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            s2 = toUnsignedInt(s[sStart+2]);
             o[oStart] = (byte)((s0 << 4) | ((s1 >> 2) ^ 0x20));
             o[oStart + 1] = (byte)((s1 << 6) | (s2 ^ 0x80));
             return 2;
         } else {
-            s1 = s[sStart+1] & 0xFF;
-            s2 = s[sStart+2] & 0xFF;
-            s3 = s[sStart+3] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            s2 = toUnsignedInt(s[sStart+2]);
+            s3 = toUnsignedInt(s[sStart+3]);
             int w = (((s0 & 0x07) << 2) | ((s1 >> 4) & 0x03)) - 1;
             o[oStart] = (byte)(0xD8 | (w >> 2));
             o[oStart + 1] = (byte)((w << 6) | ((s1 & 0x0F) << 2) | ((s2 >> 4) - 8));
@@ -55,27 +79,27 @@ public class TranscodeFunctions {
     }
 
     public static int funSoToUTF16LE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         int s1;
         if ((s0 & 0x80) == 0) {
             o[oStart + 1] = (byte)0x00;
             o[oStart] = (byte)s0;
             return 2;
         } else if ((s0 & 0xE0) == 0xC0) {
-            s1 = s[sStart+1] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
             o[oStart + 1] = (byte)((s0 >> 2) & 0x07);
             o[oStart] = (byte)(((s0 & 0x03) << 6) | (s1 & 0x3F));
             return 2;
         } else if ((s0 & 0xF0) == 0xE0) {
-            s1 = s[sStart+1] & 0xFF;
-            int s2 = s[sStart+2] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            int s2 = toUnsignedInt(s[sStart+2]);
             o[oStart + 1] = (byte)((s0 << 4) | ((s1 >> 2) ^ 0x20));
             o[oStart] = (byte)((s1 << 6) | (s2 ^ 0x80));
             return 2;
         } else {
-            s1 = s[sStart+1] & 0xFF;
-            int s2 = s[sStart+2] & 0xFF;
-            int s3 = s[sStart+3] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            int s2 = toUnsignedInt(s[sStart+2]);
+            int s3 = toUnsignedInt(s[sStart+3]);
             int w = (((s0 & 0x07) << 2) | ((s1 >> 4) & 0x03)) - 1;
             o[oStart + 1] = (byte)(0xD8 | (w >> 2));
             o[oStart] = (byte)((w << 6) | ((s1 & 0x0F) << 2) | ((s2 >> 4) - 8));
@@ -99,27 +123,27 @@ public class TranscodeFunctions {
     }
 
     public static int funSoToUTF32BE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         int s1, s2, s3;
         o[oStart] = 0;
         if ((s0 & 0x80) == 0) {
             o[oStart + 1] = o[oStart + 2] = 0x00;
             o[oStart + 3] = (byte)s0;
         } else if ((s0 & 0xE0) == 0xC0) {
-            s1 = s[sStart+1] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
             o[oStart + 1] = 0x00;
             o[oStart + 2] = (byte)((s0 >> 2) & 0x07);
             o[oStart + 3] = (byte)(((s0 & 0x03) << 6) | (s1 & 0x3F));
         } else if ((s0 & 0xF0) == 0xE0) {
-            s1 = s[sStart+1] & 0xFF;
-            s2 = s[sStart+2] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            s2 = toUnsignedInt(s[sStart+2]);
             o[oStart + 1] = 0x00;
             o[oStart + 2] = (byte)((s0 << 4) | ((s1 >> 2) ^ 0x20));
             o[oStart + 3] = (byte)((s1 << 6) | (s2 ^ 0x80));
         } else {
-            s1 = s[sStart+1] & 0xFF;
-            s2 = s[sStart+2] & 0xFF;
-            s3 = s[sStart+3] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            s2 = toUnsignedInt(s[sStart+2]);
+            s3 = toUnsignedInt(s[sStart+3]);
             o[oStart + 1] = (byte)(((s0 & 0x07) << 2) | ((s1 >> 4) & 0x03));
             o[oStart + 2] = (byte)(((s1 & 0x0F) << 4) | ((s2 >> 2) & 0x0F));
             o[oStart + 3] = (byte)(((s2 & 0x03) << 6) | (s3 & 0x3F));
@@ -129,25 +153,25 @@ public class TranscodeFunctions {
 
     public static int funSoToUTF32LE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
         o[oStart+3] = 0;
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         if ((s0 & 0x80) == 0) {
             o[oStart + 2] = o[oStart+1] = 0x00;
             o[oStart] = (byte)s0;
         } else if ((s[sStart] & 0xE0) == 0xC0) {
-            int s1 = s[sStart+1] & 0xFF;
+            int s1 = toUnsignedInt(s[sStart+1]);
             o[oStart + 2] = 0x00;
             o[oStart + 1] = (byte)((s0 >> 2) & 0x07);
             o[oStart] = (byte)(((s0 & 0x03) << 6) | (s1 & 0x3F));
         } else if ((s[sStart] & 0xF0) == 0xE0) {
-            int s1 = s[sStart+1] & 0xFF;
-            int s2 = s[sStart+2] & 0xFF;
+            int s1 = toUnsignedInt(s[sStart+1]);
+            int s2 = toUnsignedInt(s[sStart+2]);
             o[oStart + 2] = 0x00;
             o[oStart + 1] = (byte)((s0 << 4) | ((s1 >> 2) ^ 0x20));
             o[oStart] = (byte)((s1 << 6) | (s2 ^ 0x80));
         } else {
-            int s1 = s[sStart+1] & 0xFF;
-            int s2 = s[sStart+2] & 0xFF;
-            int s3 = s[sStart+3] & 0xFF;
+            int s1 = toUnsignedInt(s[sStart+1]);
+            int s2 = toUnsignedInt(s[sStart+2]);
+            int s3 = toUnsignedInt(s[sStart+3]);
             o[oStart + 2] = (byte)(((s0 & 0x07) << 2) | ((s1 >> 4) & 0x03));
             o[oStart + 1] = (byte)(((s1 & 0x0F) << 4) | ((s2 >> 2) & 0x0F));
             o[oStart] = (byte)(((s2 & 0x03) << 6) | (s3 & 0x3F));
@@ -156,15 +180,15 @@ public class TranscodeFunctions {
     }
 
     public static int funSiFromUTF32(byte[] statep, byte[] s, int sStart, int l) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
+        int s2 = toUnsignedInt(s[sStart+2]);
         int s3;
         byte[] sp = statep;
 
         switch (sp[0]) {
             case 0:
-                s3 = s[sStart+3] & 0xFF;
+                s3 = toUnsignedInt(s[sStart+3]);
                 if (s0 == 0 && s1 == 0 && s2 == 0xFE && s3 == 0xFF) {
                     sp[0] = BE;
                     return TranscodingInstruction.ZERObt;
@@ -180,7 +204,7 @@ public class TranscodeFunctions {
                 }
                 break;
             case LE:
-                s3 = s[sStart+3] & 0xFF;
+                s3 = toUnsignedInt(s[sStart+3]);
                 if (s3 == 0 && ((0 < s2 && s2 <= 0x10) ||
                         (s2 == 0 && (s1 < 0xD8 || 0xDF < s1))))
                     return TranscodingInstruction.FUNso;
@@ -200,9 +224,9 @@ public class TranscodeFunctions {
     }
 
     public static int funSoFromUTF32BE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
-        int s3 = s[sStart+3] & 0xFF;
+        int s1 = toUnsignedInt(s[sStart+1]);
+        int s2 = toUnsignedInt(s[sStart+2]);
+        int s3 = toUnsignedInt(s[sStart+3]);
         if (s1 == 0) {
             if (s2 == 0 && s3 < 0x80) {
                 o[oStart] = (byte)s3;
@@ -227,9 +251,9 @@ public class TranscodeFunctions {
     }
 
     public static int funSoFromUTF32LE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
+        int s2 = toUnsignedInt(s[sStart+2]);
         if (s2 == 0) {
             if (s1 == 0 && s0 < 0x80) {
                 o[oStart] = (byte)s0;
@@ -257,13 +281,13 @@ public class TranscodeFunctions {
     public static final int from_UTF_16LE_00toFF_D8toDB = Transcoding.WORDINDEX2INFO(5);
 
     public static int funSiFromUTF16(byte[] statep, byte[] s, int sStart, int l) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         int s1;
         byte[] sp = statep;
 
         switch (sp[0]) {
             case 0:
-                s1 = s[sStart+1] & 0xFF;
+                s1 = toUnsignedInt(s[sStart+1]);
                 if (s0 == 0xFE && s1 == 0xFF) {
                     sp[0] = BE;
                     return TranscodingInstruction.ZERObt;
@@ -280,7 +304,7 @@ public class TranscodeFunctions {
                 }
                 break;
             case LE:
-                s1 = s[sStart+1] & 0xFF;
+                s1 = toUnsignedInt(s[sStart+1]);
                 if (s1 < 0xD8 || 0xDF < s1) {
                     return TranscodingInstruction.FUNso;
                 } else if (s1 <= 0xDB) {
@@ -302,8 +326,8 @@ public class TranscodeFunctions {
     }
 
     public static int funSoFromUTF16BE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
         int s2, s3;
         if (s0 == 0 && s1 < 0x80) {
             o[oStart] = (byte)s1;
@@ -318,8 +342,8 @@ public class TranscodeFunctions {
             o[oStart + 2] = (byte)(0x80 | (s1 & 0x3F));
             return 3;
         } else {
-            s2 = s[sStart+2] & 0xFF;
-            s3 = s[sStart+3] & 0xFF;
+            s2 = toUnsignedInt(s[sStart+2]);
+            s3 = toUnsignedInt(s[sStart+3]);
             long u = (((s0 & 0x03) << 2) | (s1 >> 6)) + 1;
             o[oStart] = (byte)(0xF0 | (u >> 2));
             o[oStart + 1] = (byte)(0x80 | ((u & 0x03) << 4) | (((s1 >> 2) & 0x0F)));
@@ -330,8 +354,8 @@ public class TranscodeFunctions {
     }
 
     public static int funSoFromUTF16LE(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
         if (s1 == 0 && s0 < 0x80) {
             o[oStart] = (byte)s0;
             return 1;
@@ -345,8 +369,8 @@ public class TranscodeFunctions {
             o[oStart + 2] = (byte)(0x80 | (s0 & 0x3F));
             return 3;
         } else {
-            int s2 = s[sStart+2] & 0xFF;
-            int s3 = s[sStart+3] & 0xFF;
+            int s2 = toUnsignedInt(s[sStart+2]);
+            int s3 = toUnsignedInt(s[sStart+3]);
             long u = (((s1 & 0x03) << 2) | (s0 >> 6)) + 1;
             o[oStart] = (byte)(0xF0 | (u >> 2));
             o[oStart + 1] = (byte)(0x80 | ((u & 0x03) << 4) | ((s0 >> 2) & 0x0F));
@@ -357,8 +381,8 @@ public class TranscodeFunctions {
     }
 
     public static int funSoEucjp2Sjis(byte[] statep, byte[] s, int sStart, int _l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
         if (s0 == 0x8e) {
             o[oStart] = (byte)s1;
             return 1;
@@ -378,7 +402,7 @@ public class TranscodeFunctions {
     }
 
     public static int funSoSjis2Eucjp(byte[] statep, byte[] s, int sStart, int _l, byte[] o, int oStart, int osize) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         if (_l == 1) {
             o[oStart] = (byte)0x8E;
             o[oStart+1] = (byte)s0;
@@ -386,7 +410,7 @@ public class TranscodeFunctions {
         } else {
             int h, l;
             h = s0;
-            l = s[sStart + 1] & 0xFF;
+            l = Byte.toUnsignedInt(s[sStart+1]);
             if (0xe0 <= h) {
                 h -= 64;
             }
@@ -404,44 +428,44 @@ public class TranscodeFunctions {
 
     public static int funSoFromGB18030(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize)
     {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
-        int s3 = s[sStart+3] & 0xFF;
-        long u = (s0 - 0x90) * 10 * 126 * 10 + (s1 - 0x30) * 126 * 10 + (s2 - 0x81) * 10 + (s3 - 0x30) + 0x10000;
-        o[oStart] = (byte)(0xF0 | (u >> 18));
-        o[oStart+1] = (byte)(0x80 | ((u >> 12) & 0x3F));
-        o[oStart+2] = (byte)(0x80 | ((u >> 6) & 0x3F));
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
+        int s2 = toUnsignedInt(s[sStart+2]);
+        int s3 = toUnsignedInt(s[sStart+3]);
+        long u = toUnsignedLong((s0 - 0x90) * 10 * 126 * 10 + (s1 - 0x30) * 126 * 10 + (s2 - 0x81) * 10 + (s3 - 0x30) + 0x10000);
+        o[oStart] = (byte)(0xF0 | (u >>> 18));
+        o[oStart+1] = (byte)(0x80 | ((u >>> 12) & 0x3F));
+        o[oStart+2] = (byte)(0x80 | ((u >>> 6) & 0x3F));
         o[oStart+3] = (byte)(0x80 | (u & 0x3F));
         return 4;
     }
 
     public static int funSioFromGB18030(byte[] statep, byte[] s, int sStart, int l, int info, byte[] o, int oStart, int osize)
     {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
-        int s3 = s[sStart+3] & 0xFF;
-        long diff = info >> 8;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
+        int diff = info >> 8;
         long u;    /* Unicode Scalar Value */
         if ((diff & 0x20000) != 0) { /* GB18030 4 bytes */
-            u = ((s0 * 10 + s1) * 126 + s2) * 10 + s3 - diff - 0x170000;
+            int s2 = toUnsignedInt(s[sStart+2]);
+            int s3 = toUnsignedInt(s[sStart+3]);
+            u = toUnsignedLong(((s0 * 10 + s1) * 126 + s2) * 10 + s3 - diff - 0x170000);
         }
         else { /* GB18030 2 bytes */
-            u = s0 * 256 + s1 + 24055 - diff;
+            u = toUnsignedLong(s0 * 256 + s1 + 24055 - diff);
         }
-        o[oStart] = (byte)(0xE0 | (u >> 12));
-        o[oStart+1] = (byte)(0x80 | ((u >> 6) & 0x3F));
+        o[oStart] = (byte)(0xE0 | (u >>> 12));
+        o[oStart+1] = (byte)(0x80 | ((u >>> 6) & 0x3F));
         o[oStart+2] = (byte)(0x80 | (u & 0x3F));
         return 3;
     }
 
     public static int funSoToGB18030(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int osize)
     {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
-        int s3 = s[sStart+3] & 0xFF;
+        long s0 = toUnsignedInt(s[sStart]);
+        long s1 = toUnsignedInt(s[sStart+1]);
+        long s2 = toUnsignedInt(s[sStart+2]);
+        long s3 = toUnsignedInt(s[sStart+3]);
         long u = ((s0 & 0x07) << 18) | ((s1 & 0x3F) << 12) | ((s2 & 0x3F) << 6) | (s3 & 0x3F);
         u -= 0x10000;
         o[oStart+3] = (byte)(0x30 + (u % 10));
@@ -455,9 +479,9 @@ public class TranscodeFunctions {
 
     public static int funSioToGB18030(byte[] statep, byte[] s, int sStart, int l, int info, byte[] o, int oStart, int osize)
     {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
-        int s2 = s[sStart+2] & 0xFF;
+        long s0 = toUnsignedInt(s[sStart]);
+        long s1 = toUnsignedInt(s[sStart+1]);
+        long s2 = toUnsignedInt(s[sStart+2]);
         long diff = info >>> 8;
         long u;    /* Unicode Scalar Value */
 
@@ -498,7 +522,7 @@ public class TranscodeFunctions {
 
     public static final int EMACS_MULE_LEADING_CODE_JISX0208_1978 = 0220;
     public static final int EMACS_MULE_LEADING_CODE_JISX0208_1983 = 0222;
-    
+
     public static final byte[] tbl0208 = {
                     (byte)0x21, (byte)0x23, (byte)0x21, (byte)0x56, (byte)0x21, (byte)0x57, (byte)0x21, (byte)0x22, (byte)0x21, (byte)0x26, (byte)0x25, (byte)0x72, (byte)0x25, (byte)0x21, (byte)0x25, (byte)0x23,
                     (byte)0x25, (byte)0x25, (byte)0x25, (byte)0x27, (byte)0x25, (byte)0x29, (byte)0x25, (byte)0x63, (byte)0x25, (byte)0x65, (byte)0x25, (byte)0x67, (byte)0x25, (byte)0x43, (byte)0x21, (byte)0x3C,
@@ -515,19 +539,17 @@ public class TranscodeFunctions {
         int output0 = oStart;
         byte[] sp = statep;
 
-        if (sp[0] == G0_JISX0201_KATAKANA) {
+        if (sp[0] == G0_JISX0201_KATAKANA && sp[2] != 0) {
             int c = sp[2] & 0x7F;
             int p = (c - 0x21) * 2;
+            sp[2] = 0;
             byte[] pBytes = tbl0208;
-            if (sp[1] == G0_JISX0208_1983) {
-                o[oStart++] = 0x1B;
-                o[oStart++] = (byte)'$';
-                o[oStart++] = (byte)'B';
-            }
+            oStart = iso2022jp_put_state(sp, o, (int)sp[1], G0_JISX0208_1983, oStart);
             sp[0] = G0_JISX0208_1983;
+
             o[oStart++] = pBytes[p++];
-            s0 = s[sStart] & 0xFF;
-            s1 = s[sStart+1] & 0xFF;
+            s0 = toUnsignedInt(s[sStart]);
+            s1 = toUnsignedInt(s[sStart+1]);
             if (l == 2 && s0 == 0x8E) {
                 if (s1 == 0xDE) {
                     o[oStart++] = (byte)(pBytes[p] + 1);
@@ -540,26 +562,29 @@ public class TranscodeFunctions {
             o[oStart++] = pBytes[p];
         }
 
-        s0 = s[sStart] & 0xFF;
+        s0 = toUnsignedInt(s[sStart]);
         if (l == 2 && s0 == 0x8E) {
-            s1 = s[sStart+1] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
             int p = (s1 - 0xA1) * 2;
-            byte[] pBytes = tbl0208;
             if ((0xA1 <= s1 && s1 <= 0xB5) ||
                     (0xC5 <= s1 && s1 <= 0xC9) ||
                     (0xCF <= s1 && s1 <= 0xDF)) {
-                if (sp[0] != G0_JISX0208_1983) {
-                    o[oStart++] = 0x1b;
-                    o[oStart++] = '$';
-                    o[oStart++] = 'B';
-                    sp[0] = G0_JISX0208_1983;
-                }
+                byte[] pBytes = tbl0208;
+                oStart = iso2022jp_put_state(sp, o, (int)sp[0], G0_JISX0208_1983, oStart);
+
                 o[oStart++] = pBytes[p++];
                 o[oStart++] = pBytes[p];
                 return oStart - output0;
             }
 
-            sp[2] = (byte)s1;
+            if (s1 > 0xDF) {      /* undef */
+                oStart = iso2022jp_put_state(sp, o, (int)sp[0], G0_JISX0201_KATAKANA, oStart);
+                o[oStart++] = (byte) (s1 & 0x7f);
+                sp[2] = 0;
+                return oStart - output0;
+            }
+
+            sp[2] = (byte) s1;
             sp[1] = sp[0];
             sp[0] = G0_JISX0201_KATAKANA;
             return oStart - output0;
@@ -577,7 +602,7 @@ public class TranscodeFunctions {
 
         if (l == 1) {
             newstate = G0_ASCII;
-        } else if ((s[sStart] & 0xFF) == 0x8E) {
+        } else if (toUnsignedInt(s[sStart]) == 0x8E) {
             sStart++;
             l = 1;
             newstate = G0_JISX0201_KATAKANA;
@@ -585,31 +610,14 @@ public class TranscodeFunctions {
             newstate = G0_JISX0208_1983;
         }
 
-        if (sp[0] != newstate) {
-            if (newstate == G0_ASCII) {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '(';
-                o[oStart++] = 'B';
-            }
-            else if (newstate == G0_JISX0201_KATAKANA) {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '(';
-                o[oStart++] = 'I';
-            }
-            else {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '$';
-                o[oStart++] = 'B';
-            }
-            sp[0] = (byte)newstate;
-        }
+        oStart = iso2022jp_put_state(sp, o, (int)sp[0], newstate, oStart);
 
-        s0 = s[sStart] & 0xFF;
+        s0 = toUnsignedInt(s[sStart]);
         if (l == 1) {
             o[oStart++] = (byte)(s0 & 0x7f);
         }
         else {
-            s1 = s[sStart+1] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
             o[oStart++] = (byte)(s0 & 0x7f);
             o[oStart++] = (byte)(s1 & 0x7f);
         }
@@ -623,24 +631,18 @@ public class TranscodeFunctions {
 
         if (sp[0] == G0_ASCII) return 0;
 
-        if (sp[0] == G0_JISX0201_KATAKANA) {
+        if (sp[0] == G0_JISX0201_KATAKANA && sp[2] != 0) {
             int c = sp[2] & 0x7F;
             int p = (c - 0x21) * 2;
             byte[] pBytes = tbl0208;
-            if (sp[1] != G0_JISX0208_1983) {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '$';
-                o[oStart++] = 'B';
-            }
-            sp[0] = G0_JISX0208_1983;
+
+            oStart = iso2022jp_put_state(sp, o, (int)sp[1], G0_JISX0208_1983, oStart);
+
             o[oStart++] = pBytes[p++];
             o[oStart++] = pBytes[p];
         }
 
-        o[oStart++] = 0x1b;
-        o[oStart++] = '(';
-        o[oStart++] = 'B';
-        sp[0] = G0_ASCII;
+        oStart = iso2022jp_put_state(sp, o, (int)sp[0], G0_ASCII, oStart);
 
         return oStart - output0;
     }
@@ -654,7 +656,7 @@ public class TranscodeFunctions {
     public static final int iso2022jp_decoder_jisx0208_rest = Transcoding.WORDINDEX2INFO(16);
 
     public static int funSiIso50220jpDecoder(byte[] statep, byte[] s, int sStart, int l) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         byte[] sp = statep;
         if (sp[0] == G0_ASCII)
         return TranscodingInstruction.NOMAP;
@@ -665,12 +667,12 @@ public class TranscodeFunctions {
     }
 
     public static int funSoIso2022jpDecoder(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int oSize) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
         byte[] sp = statep;
         if (s0 == 0x1b) {
             if (s1 == '(') {
-                switch (s[sStart+l-1] & 0xFF) {
+                switch (toUnsignedInt(s[sStart+l-1])) {
                     case 'B':
                     case 'J':
                         sp[0] = G0_ASCII;
@@ -715,6 +717,32 @@ public class TranscodeFunctions {
         return 3;
     }
 
+    private static int iso2022jp_put_state(byte[] sp, byte[] o, int oldstate, int newstate, int oStart) {
+        if (oldstate != newstate) {
+            o[oStart++] = 0x1b;
+            switch (newstate) {
+                case G0_ASCII:
+                    o[oStart++] = '(';
+                    o[oStart++] = 'B';
+                    break;
+                case G0_JISX0201_KATAKANA:
+                    o[oStart++] = '(';
+                    o[oStart++] = 'I';
+                    break;
+                case G0_JISX0208_1978:
+                    o[oStart++] = '$';
+                    o[oStart++] = '@';
+                    break;
+                default:
+                    o[oStart++] = '$';
+                    o[oStart++] = 'B';
+                    break;
+            }
+            sp[0] = (byte) newstate;
+        }
+        return oStart;
+    }
+
     public static int funSoIso2022jpEncoder(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int oSize) {
         byte[] sp = statep;
         int output0 = oStart;
@@ -722,29 +750,12 @@ public class TranscodeFunctions {
 
         if (l == 1)
             newstate = G0_ASCII;
-        else if ((s[sStart] & 0xFF) == EMACS_MULE_LEADING_CODE_JISX0208_1978)
+        else if (toUnsignedInt(s[sStart]) == EMACS_MULE_LEADING_CODE_JISX0208_1978)
             newstate = G0_JISX0208_1978;
         else
             newstate = G0_JISX0208_1983;
 
-        if (sp[0] != newstate) {
-            if (newstate == G0_ASCII) {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '(';
-                o[oStart++] = 'B';
-            }
-            else if (newstate == G0_JISX0208_1978) {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '$';
-                o[oStart++] = '@';
-            }
-            else {
-                o[oStart++] = 0x1b;
-                o[oStart++] = '$';
-                o[oStart++] = 'B';
-            }
-            sp[0] = (byte)newstate;
-        }
+        oStart = iso2022jp_put_state(sp, o, (int)sp[0], newstate, oStart);
 
         if (l == 1) {
             o[oStart++] = (byte)(s[sStart] & 0x7f);
@@ -763,10 +774,8 @@ public class TranscodeFunctions {
 
         if (sp[0] == G0_ASCII) return 0;
 
-        o[oStart++] = 0x1b;
-        o[oStart++] = '(';
-        o[oStart++] = 'B';
-        sp[0] = G0_ASCII;
+
+        oStart = iso2022jp_put_state(sp, o, (int)sp[0], G0_ASCII, oStart);
 
         return oStart - output0;
     }
@@ -774,7 +783,7 @@ public class TranscodeFunctions {
     public static int funSiCp50221Decoder(byte[] statep, byte[] s, int sStart, int l) {
         byte[] sp = statep;
         int c;
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         switch (sp[0]) {
             case G0_ASCII:
                 if (0xA1 <= s0 && s0 <= 0xDF)
@@ -873,7 +882,7 @@ public class TranscodeFunctions {
     public static final int iso2022jp_kddi_decoder_jisx0208_rest = Transcoding.WORDINDEX2INFO(16);
 
     public static int funSiIso2022jpKddiDecoder(byte[] statep, byte[] s, int sStart, int l) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         byte[] sp = statep;
         if (sp[0] == G0_ASCII) {
             return TranscodingInstruction.NOMAP;
@@ -885,12 +894,12 @@ public class TranscodeFunctions {
     }
 
     public static int funSoIso2022jpKddiDecoder(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int oSize) {
-        int s0 = s[sStart] & 0xFF;
-        int s1 = s[sStart+1] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
+        int s1 = toUnsignedInt(s[sStart+1]);
         byte[] sp = statep;
         if (s0 == 0x1b) {
             if (s1 == '(') {
-                switch (s[sStart+l-1] & 0xFF) {
+                switch (toUnsignedInt(s[sStart+l-1])) {
                     case 'B': /* US-ASCII */
                     case 'J': /* JIS X 0201 Roman */
                         sp[0] = G0_ASCII;
@@ -898,7 +907,7 @@ public class TranscodeFunctions {
                 }
             }
             else {
-                switch (s[sStart+l-1] & 0xFF) {
+                switch (toUnsignedInt(s[sStart+l-1])) {
                     case '@':
                         sp[0] = G0_JISX0208_1978;
                         break;
@@ -923,7 +932,7 @@ public class TranscodeFunctions {
     }
 
     public static int funSoIso2022jpKddiEncoder(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int oSize) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         int s1, s2;
         byte[] sp = statep;
         int output0 = oStart;
@@ -936,31 +945,14 @@ public class TranscodeFunctions {
         else
             newstate = G0_JISX0208_1983;
 
-        if (sp[0] != newstate) {
-            o[oStart++] = 0x1b;
-            switch (newstate) {
-                case G0_ASCII:
-                    o[oStart++] = '(';
-                    o[oStart++] = 'B';
-                    break;
-                case G0_JISX0208_1978:
-                    o[oStart++] = '$';
-                    o[oStart++] = '@';
-                    break;
-                default:
-                    o[oStart++] = '$';
-                    o[oStart++] = 'B';
-                    break;
-            }
-            sp[0] = (byte)newstate;
-        }
+        oStart = iso2022jp_put_state(sp, o, (int)sp[0], newstate, oStart);
 
         if (l == 1) {
             o[oStart++] = (byte)(s0 & 0x7f);
         }
         else {
-            s1 = s[sStart+1] & 0xFF;
-            s2 = s[sStart+2] & 0xFF;
+            s1 = toUnsignedInt(s[sStart+1]);
+            s2 = toUnsignedInt(s[sStart+2]);
             o[oStart++] = (byte)(s1 & 0x7f);
             o[oStart++] = (byte)(s2 & 0x7f);
         }
@@ -975,10 +967,8 @@ public class TranscodeFunctions {
 
         if (sp[0] == G0_ASCII) return 0;
 
-        o[oStart++] = 0x1b;
-        o[oStart++] = '(';
-        o[oStart++] = 'B';
-        sp[0] = G0_ASCII;
+
+        oStart = iso2022jp_put_state(sp, o, (int)sp[0], G0_ASCII, oStart);
 
         return oStart - output0;
     }
@@ -1097,7 +1087,7 @@ public class TranscodeFunctions {
     private static int getInfo(int nextInfo, byte[] sp) {
         int pos = 0;
         while (pos < bufBytesize(sp)) {
-            int next_byte = bufAt(sp, pos++) & 0xFF;
+            int next_byte = toUnsignedInt(bufAt(sp, pos++));
             if (next_byte < UTF8MAC_BL_MIN_BYTE(nextInfo) || UTF8MAC_BL_MAX_BYTE(nextInfo) < next_byte)
                 nextInfo = TranscodingInstruction.INVALID;
             else {
@@ -1110,19 +1100,19 @@ public class TranscodeFunctions {
     }
 
     public static int UTF8MAC_BL_MIN_BYTE(int nextInfo) {
-        return From_UTF8_MAC_Transcoder.INSTANCE.byteArray[BL_BASE(nextInfo)] & 0xFF;
+        return toUnsignedInt(From_UTF8_MAC_Transcoder.INSTANCE.byteArray[BL_BASE(nextInfo)]);
     }
 
     public static int UTF8MAC_BL_MAX_BYTE(int nextInfo) {
-        return From_UTF8_MAC_Transcoder.INSTANCE.byteArray[BL_BASE(nextInfo) + 1] & 0xFF;
+        return toUnsignedInt(From_UTF8_MAC_Transcoder.INSTANCE.byteArray[BL_BASE(nextInfo) + 1]);
     }
 
     public static int UTF8MAC_BL_OFFSET(int nextInfo, int b) {
-        return From_UTF8_MAC_Transcoder.INSTANCE.byteArray[BL_BASE(nextInfo) + 2 + b - UTF8MAC_BL_MIN_BYTE(nextInfo)] & 0xFF;
+        return toUnsignedInt(From_UTF8_MAC_Transcoder.INSTANCE.byteArray[BL_BASE(nextInfo) + 2 + b - UTF8MAC_BL_MIN_BYTE(nextInfo)]);
     }
 
     public static int UTF8MAC_BL_ACTION(int nextInfo, byte b) {
-        return From_UTF8_MAC_Transcoder.INSTANCE.intArray[BL_INFO(nextInfo) + UTF8MAC_BL_OFFSET(nextInfo, b & 0xFF)];
+        return From_UTF8_MAC_Transcoder.INSTANCE.intArray[BL_INFO(nextInfo) + UTF8MAC_BL_OFFSET(nextInfo, toUnsignedInt(b))];
     }
 
     private static int BL_BASE(int nextInfo) {
@@ -1154,10 +1144,10 @@ public class TranscodeFunctions {
     }
 
     private static void bufInt(byte[] statep, int base, int val) {
-        statep[base] = (byte)((val >>> 24) & 0xFF);
-        statep[base+1] = (byte)((val >>> 16) & 0xFF);
-        statep[base+2] = (byte)((val >>> 8) & 0xFF);
-        statep[base+3] = (byte)(val & 0xFF);
+        statep[base] = (byte) (val >>> 24);
+        statep[base+1] = (byte) (val >>> 16);
+        statep[base+2] = (byte) (val >>> 8);
+        statep[base+3] = (byte) val;
     }
 
     private static int bufBeg(byte[] statep) {
@@ -1265,7 +1255,7 @@ public class TranscodeFunctions {
     }
 
     public static int funSoUniversalNewline(byte[] statep, byte[] s, int sStart, int l, byte[] o, int oStart, int oSize) {
-        int s0 = s[sStart] & 0xFF;
+        int s0 = toUnsignedInt(s[sStart]);
         byte[] sp = statep;
         int len;
         if (s0 == '\n') {

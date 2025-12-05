@@ -19,12 +19,10 @@
  */
 package org.jcodings.specific;
 
-import org.jcodings.Config;
 import org.jcodings.IntHolder;
 import org.jcodings.MultiByteEncoding;
 import org.jcodings.ascii.AsciiTables;
-import org.jcodings.exception.EncodingException;
-import org.jcodings.exception.ErrorMessages;
+import org.jcodings.exception.ErrorCodes;
 
 public final class EmacsMuleEncoding extends MultiByteEncoding {
 
@@ -34,11 +32,7 @@ public final class EmacsMuleEncoding extends MultiByteEncoding {
 
     @Override
     public int length(byte[]bytes, int p, int end) {
-        if (Config.VANILLA){
-            return length(bytes[p]);
-        } else {
-            return safeLengthForUptoFour(bytes, p, end);
-        }
+        return safeLengthForUptoFour(bytes, p, end);
     }
 
     @Override
@@ -60,7 +54,7 @@ public final class EmacsMuleEncoding extends MultiByteEncoding {
         } else if ((code & 0xff00) >= 0x8000) {
             return 2;
         }
-        throw new EncodingException(ErrorMessages.ERR_INVALID_CODE_POINT_VALUE);
+        return ErrorCodes.ERR_INVALID_CODE_POINT_VALUE;
     }
 
     @Override
@@ -72,7 +66,7 @@ public final class EmacsMuleEncoding extends MultiByteEncoding {
         if ((code & 0xff00) != 0 )              bytes[p_++] = (byte)((code >>> 8) & 0xff);
         bytes[p_++] = (byte)(code & 0xff);
 
-        if (length(bytes, p, p_) != (p_ - p)) throw new EncodingException(ErrorMessages.ERR_INVALID_CODE_POINT_VALUE);
+        if (length(bytes, p, p_) != (p_ - p)) return ErrorCodes.ERR_INVALID_CODE_POINT_VALUE;
         return p_ - p;
     }
 
@@ -105,7 +99,7 @@ public final class EmacsMuleEncoding extends MultiByteEncoding {
         int p_ = s;
         while (!islead(bytes[p_] & 0xff) && p_ > p) p_--;
         return p_;
-    };
+    }
 
     @Override
     public boolean isReverseMatchAllowed(byte[]bytes, int p, int end) {
@@ -131,7 +125,7 @@ public final class EmacsMuleEncoding extends MultiByteEncoding {
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
     };
 
-    private static final int EmacsMuleTrans[][] = Config.VANILLA ? null : new int[][]{
+    private static final int EmacsMuleTrans[][] = new int[][]{
         { /* S0   0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f */
           /* 0 */ A, A, A, A, A, A, A, A, A, A, A, A, A, A, A, A,
           /* 1 */ A, A, A, A, A, A, A, A, A, A, A, A, A, A, A, A,

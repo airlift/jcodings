@@ -20,202 +20,212 @@
 package org.jcodings.transcode;
 
 import org.jcodings.transcode.Transcoder.GenericTranscoderEntry;
+import org.jcodings.transcode.specific.*;
 
 final class TranscoderList {
-    static final String[][] LIST = new String[][] {
-        {"Big5", "UTF-8", null /*From_Big5*/},
-        {"UTF-8", "Big5", null /*To_Big5*/},
-        {"CP950", "UTF-8", null /*From_CP950*/},
-        {"UTF-8", "CP950", null /*To_CP950*/},
-        {"Big5-HKSCS", "UTF-8", null /*From_Big5_HKSCS*/},
-        {"UTF-8", "Big5-HKSCS", null /*To_Big5_HKSCS*/},
-        {"CP951", "UTF-8", null /*From_CP951*/},
-        {"UTF-8", "CP951", null /*To_CP951*/},
-        {"Big5-UAO", "UTF-8", null /*From_Big5_UAO*/},
-        {"UTF-8", "Big5-UAO", null /*To_Big5_UAO*/},
-        {"GB2312", "UTF-8", null /*From_GB2312*/},
-        {"GB12345", "UTF-8", null /*From_GB12345*/},
-        {"UTF-8", "GB2312", null /*To_GB2312*/},
-        {"UTF-8", "GB12345", null /*To_GB12345*/},
-        {"UTF8-DoCoMo", "UTF8-KDDI", null /*From_UTF8_DoCoMo_to_UTF8_KDDI*/},
-        {"UTF8-DoCoMo", "UTF8-SoftBank", null /*From_UTF8_DoCoMo_to_UTF8_SoftBank*/},
-        {"UTF8-DoCoMo", "UTF-8", null /*From_UTF8_DoCoMo*/},
-        {"UTF8-KDDI", "UTF8-DoCoMo", null /*From_UTF8_KDDI_to_UTF8_DoCoMo*/},
-        {"UTF8-KDDI", "UTF8-SoftBank", null /*From_UTF8_KDDI_to_UTF8_SoftBank*/},
-        {"UTF8-KDDI", "UTF-8", null /*From_UTF8_KDDI*/},
-        {"UTF8-SoftBank", "UTF8-DoCoMo", null /*From_UTF8_SoftBank_to_UTF8_DoCoMo*/},
-        {"UTF8-SoftBank", "UTF8-KDDI", null /*From_UTF8_SoftBank_to_UTF8_KDDI*/},
-        {"UTF8-SoftBank", "UTF-8", null /*From_UTF8_SoftBank*/},
-        {"UTF-8", "UTF8-DoCoMo", null /*To_UTF8_DoCoMo*/},
-        {"UTF-8", "UTF8-KDDI", null /*To_UTF8_KDDI*/},
-        {"UTF-8", "UTF8-SoftBank", null /*To_UTF8_SoftBank*/},
-        {"stateless-ISO-2022-JP-KDDI", "UTF8-KDDI", null /*From_stateless_ISO_2022_JP_KDDI_to_UTF8_KDDI*/},
-        {"UTF8-KDDI", "stateless-ISO-2022-JP-KDDI", null /*From_UTF8_KDDI_to_stateless_ISO_2022_JP_KDDI*/},
-        {"ISO-2022-JP-KDDI", "stateless-ISO-2022-JP-KDDI", "Iso2022jp_kddi_decoder"},
-        {"stateless-ISO-2022-JP-KDDI", "ISO-2022-JP-KDDI", "Iso2022jp_kddi_encoder"},
-        {"SJIS-DOCOMO", "UTF8-DOCOMO", null /*From_SJIS_DOCOMO_to_UTF8_DOCOMO*/},
-        {"UTF8-DOCOMO", "SJIS-DOCOMO", null /*From_UTF8_DOCOMO_to_SJIS_DOCOMO*/},
-        {"SJIS-KDDI", "UTF8-KDDI", null /*From_SJIS_KDDI_to_UTF8_KDDI*/},
-        {"UTF8-KDDI", "SJIS-KDDI", null /*From_UTF8_KDDI_to_SJIS_KDDI*/},
-        {"SJIS-SoftBank", "UTF8-SoftBank", null /*From_SJIS_SoftBank_to_UTF8_SoftBank*/},
-        {"UTF8-SoftBank", "SJIS-SoftBank", null /*From_UTF8_SoftBank_to_SJIS_SoftBank*/},
-        {"", "amp_escape", null /*From__to_amp_escape*/},
-        {"", "xml_text_escape", null /*From__to_xml_text_escape*/},
-        {"", "xml_attr_content_escape", null /*From__to_xml_attr_content_escape*/},
-        {"", "xml_attr_quote", "Escape_xml_attr_quote"},
-        {"GB18030", "UTF-8", "From_GB18030"},
-        {"UTF-8", "GB18030", "To_GB18030"},
-        {"GBK", "UTF-8", null /*From_GBK*/},
-        {"UTF-8", "GBK", null /*To_GBK*/},
-        {"ISO-2022-JP", "stateless-ISO-2022-JP", "Iso2022jp_decoder"},
-        {"stateless-ISO-2022-JP", "ISO-2022-JP", "Iso2022jp_encoder"},
-        {"stateless-ISO-2022-JP", "EUC-JP", "Stateless_iso2022jp_to_eucjp"},
-        {"EUC-JP", "stateless-ISO-2022-JP", "Eucjp_to_stateless_iso2022jp"},
-        {"CP50220", "cp51932", "Cp50220_decoder"},
-        {"CP50221", "cp51932", "Cp50221_decoder"},
-        {"CP51932", "CP50221", "Cp50221_encoder"},
-        {"CP51932", "CP50220", "Cp50220_encoder"},
-        {"EUC-JP", "Shift_JIS", "Eucjp2sjis"},
-        {"Shift_JIS", "EUC-JP", "Sjis2eucjp"},
-        {"EUC-JP", "UTF-8", null /*From_EUC_JP*/},
-        {"eucJP-ms", "UTF-8", null /*From_eucJP_ms*/},
-        {"CP51932", "UTF-8", null /*From_CP51932*/},
-        {"EUC-JIS-2004", "UTF-8", null /*From_EUC_JIS_2004*/},
-        {"UTF-8", "EUC-JP", null /*To_EUC_JP*/},
-        {"UTF-8", "eucJP-ms", null /*To_eucJP_ms*/},
-        {"UTF-8", "CP51932", null /*To_CP51932*/},
-        {"UTF-8", "EUC-JIS-2004", null /*To_EUC_JIS_2004*/},
-        {"Shift_JIS", "UTF-8", null /*From_Shift_JIS*/},
-        {"Windows-31J", "UTF-8", null /*From_Windows_31J*/},
-        {"UTF-8", "Shift_JIS", null /*To_Shift_JIS*/},
-        {"UTF-8", "Windows-31J", null /*To_Windows_31J*/},
-        {"UTF-8", "EUC-KR", null /*To_EUC_KR*/},
-        {"EUC-KR", "UTF-8", null /*From_EUC_KR*/},
-        {"UTF-8", "CP949", null /*To_CP949*/},
-        {"CP949", "UTF-8", null /*From_CP949*/},
-        {"US-ASCII", "UTF-8", null /*From_US_ASCII*/},
-        {"UTF-8", "US-ASCII", null /*To_US_ASCII*/},
-        {"ASCII-8BIT", "UTF-8", null /*From_ASCII_8BIT*/},
-        {"UTF-8", "ASCII-8BIT", null /*To_ASCII_8BIT*/},
-        {"ISO-8859-1", "UTF-8", null /*From_ISO_8859_1*/},
-        {"UTF-8", "ISO-8859-1", null /*To_ISO_8859_1*/},
-        {"ISO-8859-2", "UTF-8", null /*From_ISO_8859_2*/},
-        {"UTF-8", "ISO-8859-2", null /*To_ISO_8859_2*/},
-        {"ISO-8859-3", "UTF-8", null /*From_ISO_8859_3*/},
-        {"UTF-8", "ISO-8859-3", null /*To_ISO_8859_3*/},
-        {"ISO-8859-4", "UTF-8", null /*From_ISO_8859_4*/},
-        {"UTF-8", "ISO-8859-4", null /*To_ISO_8859_4*/},
-        {"ISO-8859-5", "UTF-8", null /*From_ISO_8859_5*/},
-        {"UTF-8", "ISO-8859-5", null /*To_ISO_8859_5*/},
-        {"ISO-8859-6", "UTF-8", null /*From_ISO_8859_6*/},
-        {"UTF-8", "ISO-8859-6", null /*To_ISO_8859_6*/},
-        {"ISO-8859-7", "UTF-8", null /*From_ISO_8859_7*/},
-        {"UTF-8", "ISO-8859-7", null /*To_ISO_8859_7*/},
-        {"ISO-8859-8", "UTF-8", null /*From_ISO_8859_8*/},
-        {"UTF-8", "ISO-8859-8", null /*To_ISO_8859_8*/},
-        {"ISO-8859-9", "UTF-8", null /*From_ISO_8859_9*/},
-        {"UTF-8", "ISO-8859-9", null /*To_ISO_8859_9*/},
-        {"ISO-8859-10", "UTF-8", null /*From_ISO_8859_10*/},
-        {"UTF-8", "ISO-8859-10", null /*To_ISO_8859_10*/},
-        {"ISO-8859-11", "UTF-8", null /*From_ISO_8859_11*/},
-        {"UTF-8", "ISO-8859-11", null /*To_ISO_8859_11*/},
-        {"ISO-8859-13", "UTF-8", null /*From_ISO_8859_13*/},
-        {"UTF-8", "ISO-8859-13", null /*To_ISO_8859_13*/},
-        {"ISO-8859-14", "UTF-8", null /*From_ISO_8859_14*/},
-        {"UTF-8", "ISO-8859-14", null /*To_ISO_8859_14*/},
-        {"ISO-8859-15", "UTF-8", null /*From_ISO_8859_15*/},
-        {"UTF-8", "ISO-8859-15", null /*To_ISO_8859_15*/},
-        {"ISO-8859-16", "UTF-8", null /*From_ISO_8859_16*/},
-        {"UTF-8", "ISO-8859-16", null /*To_ISO_8859_16*/},
-        {"WINDOWS-874", "UTF-8", null /*From_WINDOWS_874*/},
-        {"UTF-8", "WINDOWS-874", null /*To_WINDOWS_874*/},
-        {"WINDOWS-1250", "UTF-8", null /*From_WINDOWS_1250*/},
-        {"UTF-8", "WINDOWS-1250", null /*To_WINDOWS_1250*/},
-        {"WINDOWS-1251", "UTF-8", null /*From_WINDOWS_1251*/},
-        {"UTF-8", "WINDOWS-1251", null /*To_WINDOWS_1251*/},
-        {"WINDOWS-1252", "UTF-8", null /*From_WINDOWS_1252*/},
-        {"UTF-8", "WINDOWS-1252", null /*To_WINDOWS_1252*/},
-        {"WINDOWS-1253", "UTF-8", null /*From_WINDOWS_1253*/},
-        {"UTF-8", "WINDOWS-1253", null /*To_WINDOWS_1253*/},
-        {"WINDOWS-1254", "UTF-8", null /*From_WINDOWS_1254*/},
-        {"UTF-8", "WINDOWS-1254", null /*To_WINDOWS_1254*/},
-        {"WINDOWS-1255", "UTF-8", null /*From_WINDOWS_1255*/},
-        {"UTF-8", "WINDOWS-1255", null /*To_WINDOWS_1255*/},
-        {"WINDOWS-1256", "UTF-8", null /*From_WINDOWS_1256*/},
-        {"UTF-8", "WINDOWS-1256", null /*To_WINDOWS_1256*/},
-        {"WINDOWS-1257", "UTF-8", null /*From_WINDOWS_1257*/},
-        {"UTF-8", "WINDOWS-1257", null /*To_WINDOWS_1257*/},
-        {"IBM437", "UTF-8", null /*From_IBM437*/},
-        {"UTF-8", "IBM437", null /*To_IBM437*/},
-        {"IBM775", "UTF-8", null /*From_IBM775*/},
-        {"UTF-8", "IBM775", null /*To_IBM775*/},
-        {"IBM737", "UTF-8", null /*From_IBM737*/},
-        {"UTF-8", "IBM737", null /*To_IBM737*/},
-        {"IBM852", "UTF-8", null /*From_IBM852*/},
-        {"UTF-8", "IBM852", null /*To_IBM852*/},
-        {"IBM855", "UTF-8", null /*From_IBM855*/},
-        {"UTF-8", "IBM855", null /*To_IBM855*/},
-        {"IBM857", "UTF-8", null /*From_IBM857*/},
-        {"UTF-8", "IBM857", null /*To_IBM857*/},
-        {"IBM860", "UTF-8", null /*From_IBM860*/},
-        {"UTF-8", "IBM860", null /*To_IBM860*/},
-        {"IBM861", "UTF-8", null /*From_IBM861*/},
-        {"UTF-8", "IBM861", null /*To_IBM861*/},
-        {"IBM862", "UTF-8", null /*From_IBM862*/},
-        {"UTF-8", "IBM862", null /*To_IBM862*/},
-        {"IBM863", "UTF-8", null /*From_IBM863*/},
-        {"UTF-8", "IBM863", null /*To_IBM863*/},
-        {"IBM865", "UTF-8", null /*From_IBM865*/},
-        {"UTF-8", "IBM865", null /*To_IBM865*/},
-        {"IBM866", "UTF-8", null /*From_IBM866*/},
-        {"UTF-8", "IBM866", null /*To_IBM866*/},
-        {"IBM869", "UTF-8", null /*From_IBM869*/},
-        {"UTF-8", "IBM869", null /*To_IBM869*/},
-        {"MACCROATIAN", "UTF-8", null /*From_MACCROATIAN*/},
-        {"UTF-8", "MACCROATIAN", null /*To_MACCROATIAN*/},
-        {"MACCYRILLIC", "UTF-8", null /*From_MACCYRILLIC*/},
-        {"UTF-8", "MACCYRILLIC", null /*To_MACCYRILLIC*/},
-        {"MACGREEK", "UTF-8", null /*From_MACGREEK*/},
-        {"UTF-8", "MACGREEK", null /*To_MACGREEK*/},
-        {"MACICELAND", "UTF-8", null /*From_MACICELAND*/},
-        {"UTF-8", "MACICELAND", null /*To_MACICELAND*/},
-        {"MACROMAN", "UTF-8", null /*From_MACROMAN*/},
-        {"UTF-8", "MACROMAN", null /*To_MACROMAN*/},
-        {"MACROMANIA", "UTF-8", null /*From_MACROMANIA*/},
-        {"UTF-8", "MACROMANIA", null /*To_MACROMANIA*/},
-        {"MACTURKISH", "UTF-8", null /*From_MACTURKISH*/},
-        {"UTF-8", "MACTURKISH", null /*To_MACTURKISH*/},
-        {"MACUKRAINE", "UTF-8", null /*From_MACUKRAINE*/},
-        {"UTF-8", "MACUKRAINE", null /*To_MACUKRAINE*/},
-        {"KOI8-U", "UTF-8", null /*From_KOI8_U*/},
-        {"UTF-8", "KOI8-U", null /*To_KOI8_U*/},
-        {"KOI8-R", "UTF-8", null /*From_KOI8_R*/},
-        {"UTF-8", "KOI8-R", null /*To_KOI8_R*/},
-        {"TIS-620", "UTF-8", null /*From_TIS_620*/},
-        {"UTF-8", "TIS-620", null /*To_TIS_620*/},
-        {"CP850", "UTF-8", null /*From_CP850*/},
-        {"UTF-8", "CP850", null /*To_CP850*/},
-        {"CP852", "UTF-8", null /*From_CP852*/},
-        {"UTF-8", "CP852", null /*To_CP852*/},
-        {"CP855", "UTF-8", null /*From_CP855*/},
-        {"UTF-8", "CP855", null /*To_CP855*/},
-        {"UTF-8", "UTF8-MAC", null /*To_UTF8_MAC*/},
-        {"UTF8-MAC", "UTF-8", "From_UTF8_MAC"},
-        {"UTF-16BE", "UTF-8", "From_UTF_16BE"},
-        {"UTF-8", "UTF-16BE", "To_UTF_16BE"},
-        {"UTF-16LE", "UTF-8", "From_UTF_16LE"},
-        {"UTF-8", "UTF-16LE", "To_UTF_16LE"},
-        {"UTF-32BE", "UTF-8", "From_UTF_32BE"},
-        {"UTF-8", "UTF-32BE", "To_UTF_32BE"},
-        {"UTF-32LE", "UTF-8", "From_UTF_32LE"},
-        {"UTF-8", "UTF-32LE", "To_UTF_32LE"},
-        {"UTF-16", "UTF-8", "From_UTF_16"},
-        {"UTF-32", "UTF-8", "From_UTF_32"},
-        {"UTF-8", "UTF-16", "To_UTF_16"},
-        {"UTF-8", "UTF-32", "To_UTF_32"},
-        {"", "universal_newline", "Universal_newline"},
-        {"", "crlf_newline", null /*Crlf_newline*/},
-        {"", "cr_newline", null /*Cr_newline*/}
+    static void load() {
+        TranscoderDB.declare("Big5", "UTF-8", null /*From_Big5*/);
+        TranscoderDB.declare("UTF-8", "Big5", null /*To_Big5*/);
+        TranscoderDB.declare("CP950", "UTF-8", null /*From_CP950*/);
+        TranscoderDB.declare("UTF-8", "CP950", null /*To_CP950*/);
+        TranscoderDB.declare("Big5-HKSCS", "UTF-8", null /*From_Big5_HKSCS*/);
+        TranscoderDB.declare("UTF-8", "Big5-HKSCS", null /*To_Big5_HKSCS*/);
+        TranscoderDB.declare("CP951", "UTF-8", null /*From_CP951*/);
+        TranscoderDB.declare("UTF-8", "CP951", null /*To_CP951*/);
+        TranscoderDB.declare("Big5-UAO", "UTF-8", null /*From_Big5_UAO*/);
+        TranscoderDB.declare("UTF-8", "Big5-UAO", null /*To_Big5_UAO*/);
+        TranscoderDB.declare("CESU-8", "UTF-8", "From_CESU_8");
+        TranscoderDB.declare("UTF-8", "CESU-8", "To_CESU_8");
+        TranscoderDB.declare("GB2312", "UTF-8", null /*From_GB2312*/);
+        TranscoderDB.declare("GB12345", "UTF-8", null /*From_GB12345*/);
+        TranscoderDB.declare("UTF-8", "GB2312", null /*To_GB2312*/);
+        TranscoderDB.declare("UTF-8", "GB12345", null /*To_GB12345*/);
+        TranscoderDB.declare("IBM037", "ISO-8859-1", null /*From_IBM037_to_ISO_8859_1*/);
+        TranscoderDB.declare("ISO-8859-1", "IBM037", null /*From_ISO_8859_1_to_IBM037*/);
+        TranscoderDB.declare("UTF8-DoCoMo", "UTF8-KDDI", null /*From_UTF8_DoCoMo_to_UTF8_KDDI*/);
+        TranscoderDB.declare("UTF8-DoCoMo", "UTF8-SoftBank", null /*From_UTF8_DoCoMo_to_UTF8_SoftBank*/);
+        TranscoderDB.declare("UTF8-DoCoMo", "UTF-8", null /*From_UTF8_DoCoMo*/);
+        TranscoderDB.declare("UTF8-KDDI", "UTF8-DoCoMo", null /*From_UTF8_KDDI_to_UTF8_DoCoMo*/);
+        TranscoderDB.declare("UTF8-KDDI", "UTF8-SoftBank", null /*From_UTF8_KDDI_to_UTF8_SoftBank*/);
+        TranscoderDB.declare("UTF8-KDDI", "UTF-8", null /*From_UTF8_KDDI*/);
+        TranscoderDB.declare("UTF8-SoftBank", "UTF8-DoCoMo", null /*From_UTF8_SoftBank_to_UTF8_DoCoMo*/);
+        TranscoderDB.declare("UTF8-SoftBank", "UTF8-KDDI", null /*From_UTF8_SoftBank_to_UTF8_KDDI*/);
+        TranscoderDB.declare("UTF8-SoftBank", "UTF-8", null /*From_UTF8_SoftBank*/);
+        TranscoderDB.declare("UTF-8", "UTF8-DoCoMo", null /*To_UTF8_DoCoMo*/);
+        TranscoderDB.declare("UTF-8", "UTF8-KDDI", null /*To_UTF8_KDDI*/);
+        TranscoderDB.declare("UTF-8", "UTF8-SoftBank", null /*To_UTF8_SoftBank*/);
+        TranscoderDB.declare("stateless-ISO-2022-JP-KDDI", "UTF8-KDDI", null /*From_stateless_ISO_2022_JP_KDDI_to_UTF8_KDDI*/);
+        TranscoderDB.declare("UTF8-KDDI", "stateless-ISO-2022-JP-KDDI", null /*From_UTF8_KDDI_to_stateless_ISO_2022_JP_KDDI*/);
+        TranscoderDB.declare("ISO-2022-JP-KDDI", "stateless-ISO-2022-JP-KDDI", "Iso2022jp_kddi_decoder");
+        TranscoderDB.declare("stateless-ISO-2022-JP-KDDI", "ISO-2022-JP-KDDI", "Iso2022jp_kddi_encoder");
+        TranscoderDB.declare("SJIS-DOCOMO", "UTF8-DOCOMO", null /*From_SJIS_DOCOMO_to_UTF8_DOCOMO*/);
+        TranscoderDB.declare("UTF8-DOCOMO", "SJIS-DOCOMO", null /*From_UTF8_DOCOMO_to_SJIS_DOCOMO*/);
+        TranscoderDB.declare("SJIS-KDDI", "UTF8-KDDI", null /*From_SJIS_KDDI_to_UTF8_KDDI*/);
+        TranscoderDB.declare("UTF8-KDDI", "SJIS-KDDI", null /*From_UTF8_KDDI_to_SJIS_KDDI*/);
+        TranscoderDB.declare("SJIS-SoftBank", "UTF8-SoftBank", null /*From_SJIS_SoftBank_to_UTF8_SoftBank*/);
+        TranscoderDB.declare("UTF8-SoftBank", "SJIS-SoftBank", null /*From_UTF8_SoftBank_to_SJIS_SoftBank*/);
+        TranscoderDB.declare("", "amp_escape", null /*From__to_amp_escape*/);
+        TranscoderDB.declare("", "xml_text_escape", null /*From__to_xml_text_escape*/);
+        TranscoderDB.declare("", "xml_attr_content_escape", null /*From__to_xml_attr_content_escape*/);
+        TranscoderDB.declare("", "xml_attr_quote", "Escape_xml_attr_quote");
+        TranscoderDB.declare("GB18030", "UTF-8", "From_GB18030");
+        TranscoderDB.declare("UTF-8", "GB18030", "To_GB18030");
+        TranscoderDB.declare("GBK", "UTF-8", null /*From_GBK*/);
+        TranscoderDB.declare("UTF-8", "GBK", null /*To_GBK*/);
+        TranscoderDB.declare("ISO-2022-JP", "stateless-ISO-2022-JP", "Iso2022jp_decoder");
+        TranscoderDB.declare("stateless-ISO-2022-JP", "ISO-2022-JP", "Iso2022jp_encoder");
+        TranscoderDB.declare("stateless-ISO-2022-JP", "EUC-JP", "Stateless_iso2022jp_to_eucjp");
+        TranscoderDB.declare("EUC-JP", "stateless-ISO-2022-JP", "Eucjp_to_stateless_iso2022jp");
+        TranscoderDB.declare("CP50220", "cp51932", "Cp50220_decoder");
+        TranscoderDB.declare("CP50221", "cp51932", "Cp50221_decoder");
+        TranscoderDB.declare("CP51932", "CP50221", "Cp50221_encoder");
+        TranscoderDB.declare("CP51932", "CP50220", "Cp50220_encoder");
+        TranscoderDB.declare("EUC-JP", "Shift_JIS", "Eucjp2sjis");
+        TranscoderDB.declare("Shift_JIS", "EUC-JP", "Sjis2eucjp");
+        TranscoderDB.declare("EUC-JP", "UTF-8", null /*From_EUC_JP*/);
+        TranscoderDB.declare("eucJP-ms", "UTF-8", null /*From_eucJP_ms*/);
+        TranscoderDB.declare("CP51932", "UTF-8", null /*From_CP51932*/);
+        TranscoderDB.declare("EUC-JIS-2004", "UTF-8", null /*From_EUC_JIS_2004*/);
+        TranscoderDB.declare("UTF-8", "EUC-JP", null /*To_EUC_JP*/);
+        TranscoderDB.declare("UTF-8", "eucJP-ms", null /*To_eucJP_ms*/);
+        TranscoderDB.declare("UTF-8", "CP51932", null /*To_CP51932*/);
+        TranscoderDB.declare("UTF-8", "EUC-JIS-2004", null /*To_EUC_JIS_2004*/);
+        TranscoderDB.declare("Shift_JIS", "UTF-8", null /*From_Shift_JIS*/);
+        TranscoderDB.declare("Windows-31J", "UTF-8", null /*From_Windows_31J*/);
+        TranscoderDB.declare("UTF-8", "Shift_JIS", null /*To_Shift_JIS*/);
+        TranscoderDB.declare("UTF-8", "Windows-31J", null /*To_Windows_31J*/);
+        TranscoderDB.declare("UTF-8", "EUC-KR", null /*To_EUC_KR*/);
+        TranscoderDB.declare("EUC-KR", "UTF-8", null /*From_EUC_KR*/);
+        TranscoderDB.declare("UTF-8", "CP949", null /*To_CP949*/);
+        TranscoderDB.declare("CP949", "UTF-8", null /*From_CP949*/);
+        TranscoderDB.declare("", "universal_newline", "Universal_newline");
+        TranscoderDB.declare("", "crlf_newline", null /*Crlf_newline*/);
+        TranscoderDB.declare("", "cr_newline", null /*Cr_newline*/);
+        TranscoderDB.declare("", "lf_newline", "Universal_newline");
+        TranscoderDB.declare("US-ASCII", "UTF-8", null /*From_US_ASCII*/);
+        TranscoderDB.declare("UTF-8", "US-ASCII", null /*To_US_ASCII*/);
+        TranscoderDB.declare("ASCII-8BIT", "UTF-8", null /*From_ASCII_8BIT*/);
+        TranscoderDB.declare("UTF-8", "ASCII-8BIT", null /*To_ASCII_8BIT*/);
+        TranscoderDB.declare("ISO-8859-1", "UTF-8", null /*From_ISO_8859_1*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-1", null /*To_ISO_8859_1*/);
+        TranscoderDB.declare("ISO-8859-2", "UTF-8", null /*From_ISO_8859_2*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-2", null /*To_ISO_8859_2*/);
+        TranscoderDB.declare("ISO-8859-3", "UTF-8", null /*From_ISO_8859_3*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-3", null /*To_ISO_8859_3*/);
+        TranscoderDB.declare("ISO-8859-4", "UTF-8", null /*From_ISO_8859_4*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-4", null /*To_ISO_8859_4*/);
+        TranscoderDB.declare("ISO-8859-5", "UTF-8", null /*From_ISO_8859_5*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-5", null /*To_ISO_8859_5*/);
+        TranscoderDB.declare("ISO-8859-6", "UTF-8", null /*From_ISO_8859_6*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-6", null /*To_ISO_8859_6*/);
+        TranscoderDB.declare("ISO-8859-7", "UTF-8", null /*From_ISO_8859_7*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-7", null /*To_ISO_8859_7*/);
+        TranscoderDB.declare("ISO-8859-8", "UTF-8", null /*From_ISO_8859_8*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-8", null /*To_ISO_8859_8*/);
+        TranscoderDB.declare("ISO-8859-9", "UTF-8", null /*From_ISO_8859_9*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-9", null /*To_ISO_8859_9*/);
+        TranscoderDB.declare("ISO-8859-10", "UTF-8", null /*From_ISO_8859_10*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-10", null /*To_ISO_8859_10*/);
+        TranscoderDB.declare("ISO-8859-11", "UTF-8", null /*From_ISO_8859_11*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-11", null /*To_ISO_8859_11*/);
+        TranscoderDB.declare("ISO-8859-13", "UTF-8", null /*From_ISO_8859_13*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-13", null /*To_ISO_8859_13*/);
+        TranscoderDB.declare("ISO-8859-14", "UTF-8", null /*From_ISO_8859_14*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-14", null /*To_ISO_8859_14*/);
+        TranscoderDB.declare("ISO-8859-15", "UTF-8", null /*From_ISO_8859_15*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-15", null /*To_ISO_8859_15*/);
+        TranscoderDB.declare("ISO-8859-16", "UTF-8", null /*From_ISO_8859_16*/);
+        TranscoderDB.declare("UTF-8", "ISO-8859-16", null /*To_ISO_8859_16*/);
+        TranscoderDB.declare("WINDOWS-874", "UTF-8", null /*From_WINDOWS_874*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-874", null /*To_WINDOWS_874*/);
+        TranscoderDB.declare("WINDOWS-1250", "UTF-8", null /*From_WINDOWS_1250*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1250", null /*To_WINDOWS_1250*/);
+        TranscoderDB.declare("WINDOWS-1251", "UTF-8", null /*From_WINDOWS_1251*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1251", null /*To_WINDOWS_1251*/);
+        TranscoderDB.declare("WINDOWS-1252", "UTF-8", null /*From_WINDOWS_1252*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1252", null /*To_WINDOWS_1252*/);
+        TranscoderDB.declare("WINDOWS-1253", "UTF-8", null /*From_WINDOWS_1253*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1253", null /*To_WINDOWS_1253*/);
+        TranscoderDB.declare("WINDOWS-1254", "UTF-8", null /*From_WINDOWS_1254*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1254", null /*To_WINDOWS_1254*/);
+        TranscoderDB.declare("WINDOWS-1255", "UTF-8", null /*From_WINDOWS_1255*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1255", null /*To_WINDOWS_1255*/);
+        TranscoderDB.declare("WINDOWS-1256", "UTF-8", null /*From_WINDOWS_1256*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1256", null /*To_WINDOWS_1256*/);
+        TranscoderDB.declare("WINDOWS-1257", "UTF-8", null /*From_WINDOWS_1257*/);
+        TranscoderDB.declare("UTF-8", "WINDOWS-1257", null /*To_WINDOWS_1257*/);
+        TranscoderDB.declare("IBM437", "UTF-8", null /*From_IBM437*/);
+        TranscoderDB.declare("UTF-8", "IBM437", null /*To_IBM437*/);
+        TranscoderDB.declare("IBM720", "UTF-8", null /*From_IBM720*/);
+        TranscoderDB.declare("UTF-8", "IBM720", null /*To_IBM720*/);
+        TranscoderDB.declare("IBM737", "UTF-8", null /*From_IBM737*/);
+        TranscoderDB.declare("UTF-8", "IBM737", null /*To_IBM737*/);
+        TranscoderDB.declare("IBM775", "UTF-8", null /*From_IBM775*/);
+        TranscoderDB.declare("UTF-8", "IBM775", null /*To_IBM775*/);
+        TranscoderDB.declare("IBM852", "UTF-8", null /*From_IBM852*/);
+        TranscoderDB.declare("UTF-8", "IBM852", null /*To_IBM852*/);
+        TranscoderDB.declare("IBM855", "UTF-8", null /*From_IBM855*/);
+        TranscoderDB.declare("UTF-8", "IBM855", null /*To_IBM855*/);
+        TranscoderDB.declare("IBM857", "UTF-8", null /*From_IBM857*/);
+        TranscoderDB.declare("UTF-8", "IBM857", null /*To_IBM857*/);
+        TranscoderDB.declare("IBM860", "UTF-8", null /*From_IBM860*/);
+        TranscoderDB.declare("UTF-8", "IBM860", null /*To_IBM860*/);
+        TranscoderDB.declare("IBM861", "UTF-8", null /*From_IBM861*/);
+        TranscoderDB.declare("UTF-8", "IBM861", null /*To_IBM861*/);
+        TranscoderDB.declare("IBM862", "UTF-8", null /*From_IBM862*/);
+        TranscoderDB.declare("UTF-8", "IBM862", null /*To_IBM862*/);
+        TranscoderDB.declare("IBM863", "UTF-8", null /*From_IBM863*/);
+        TranscoderDB.declare("UTF-8", "IBM863", null /*To_IBM863*/);
+        TranscoderDB.declare("IBM864", "UTF-8", null /*From_IBM864*/);
+        TranscoderDB.declare("UTF-8", "IBM864", null /*To_IBM864*/);
+        TranscoderDB.declare("IBM865", "UTF-8", null /*From_IBM865*/);
+        TranscoderDB.declare("UTF-8", "IBM865", null /*To_IBM865*/);
+        TranscoderDB.declare("IBM866", "UTF-8", null /*From_IBM866*/);
+        TranscoderDB.declare("UTF-8", "IBM866", null /*To_IBM866*/);
+        TranscoderDB.declare("IBM869", "UTF-8", null /*From_IBM869*/);
+        TranscoderDB.declare("UTF-8", "IBM869", null /*To_IBM869*/);
+        TranscoderDB.declare("MACCROATIAN", "UTF-8", null /*From_MACCROATIAN*/);
+        TranscoderDB.declare("UTF-8", "MACCROATIAN", null /*To_MACCROATIAN*/);
+        TranscoderDB.declare("MACCYRILLIC", "UTF-8", null /*From_MACCYRILLIC*/);
+        TranscoderDB.declare("UTF-8", "MACCYRILLIC", null /*To_MACCYRILLIC*/);
+        TranscoderDB.declare("MACGREEK", "UTF-8", null /*From_MACGREEK*/);
+        TranscoderDB.declare("UTF-8", "MACGREEK", null /*To_MACGREEK*/);
+        TranscoderDB.declare("MACICELAND", "UTF-8", null /*From_MACICELAND*/);
+        TranscoderDB.declare("UTF-8", "MACICELAND", null /*To_MACICELAND*/);
+        TranscoderDB.declare("MACROMAN", "UTF-8", null /*From_MACROMAN*/);
+        TranscoderDB.declare("UTF-8", "MACROMAN", null /*To_MACROMAN*/);
+        TranscoderDB.declare("MACROMANIA", "UTF-8", null /*From_MACROMANIA*/);
+        TranscoderDB.declare("UTF-8", "MACROMANIA", null /*To_MACROMANIA*/);
+        TranscoderDB.declare("MACTURKISH", "UTF-8", null /*From_MACTURKISH*/);
+        TranscoderDB.declare("UTF-8", "MACTURKISH", null /*To_MACTURKISH*/);
+        TranscoderDB.declare("MACUKRAINE", "UTF-8", null /*From_MACUKRAINE*/);
+        TranscoderDB.declare("UTF-8", "MACUKRAINE", null /*To_MACUKRAINE*/);
+        TranscoderDB.declare("KOI8-U", "UTF-8", null /*From_KOI8_U*/);
+        TranscoderDB.declare("UTF-8", "KOI8-U", null /*To_KOI8_U*/);
+        TranscoderDB.declare("KOI8-R", "UTF-8", null /*From_KOI8_R*/);
+        TranscoderDB.declare("UTF-8", "KOI8-R", null /*To_KOI8_R*/);
+        TranscoderDB.declare("TIS-620", "UTF-8", null /*From_TIS_620*/);
+        TranscoderDB.declare("UTF-8", "TIS-620", null /*To_TIS_620*/);
+        TranscoderDB.declare("CP850", "UTF-8", null /*From_CP850*/);
+        TranscoderDB.declare("UTF-8", "CP850", null /*To_CP850*/);
+        TranscoderDB.declare("CP852", "UTF-8", null /*From_CP852*/);
+        TranscoderDB.declare("UTF-8", "CP852", null /*To_CP852*/);
+        TranscoderDB.declare("CP855", "UTF-8", null /*From_CP855*/);
+        TranscoderDB.declare("UTF-8", "CP855", null /*To_CP855*/);
+        TranscoderDB.declare("UTF-8", "UTF8-MAC", null /*To_UTF8_MAC*/);
+        TranscoderDB.declare("UTF8-MAC", "UTF-8", "From_UTF8_MAC");
+        TranscoderDB.declare("UTF-16BE", "UTF-8", "From_UTF_16BE");
+        TranscoderDB.declare("UTF-8", "UTF-16BE", "To_UTF_16BE");
+        TranscoderDB.declare("UTF-16LE", "UTF-8", "From_UTF_16LE");
+        TranscoderDB.declare("UTF-8", "UTF-16LE", "To_UTF_16LE");
+        TranscoderDB.declare("UTF-32BE", "UTF-8", "From_UTF_32BE");
+        TranscoderDB.declare("UTF-8", "UTF-32BE", "To_UTF_32BE");
+        TranscoderDB.declare("UTF-32LE", "UTF-8", "From_UTF_32LE");
+        TranscoderDB.declare("UTF-8", "UTF-32LE", "To_UTF_32LE");
+        TranscoderDB.declare("UTF-16", "UTF-8", "From_UTF_16");
+        TranscoderDB.declare("UTF-32", "UTF-8", "From_UTF_32");
+        TranscoderDB.declare("UTF-8", "UTF-16", "To_UTF_16");
+        TranscoderDB.declare("UTF-8", "UTF-32", "To_UTF_32");
     };
 
     static final GenericTranscoderEntry[] GENERIC_LIST = new GenericTranscoderEntry[] {
@@ -233,6 +243,8 @@ final class TranscoderList {
         new GenericTranscoderEntry("GB12345", "UTF-8", 59848, "Chinese", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF-8", "GB2312", 96820, "Chinese", 1, 4, 2, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF-8", "GB12345", 130816, "Chinese", 1, 4, 2, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM037", "ISO-8859-1", 948, "Ebcdic", 1, 1, 1, AsciiCompatibility.DECODER, 0),
+        new GenericTranscoderEntry("ISO-8859-1", "IBM037", 1904, "Ebcdic", 1, 1, 1, AsciiCompatibility.ENCODER, 0),
         new GenericTranscoderEntry("UTF8-DoCoMo", "UTF8-KDDI", 1176, "Emoji", 1, 4, 6, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF8-DoCoMo", "UTF8-SoftBank", 2148, "Emoji", 1, 4, 6, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF8-DoCoMo", "UTF-8", 2616, "Emoji", 1, 4, 4, AsciiCompatibility.CONVERTER, 0),
@@ -247,8 +259,6 @@ final class TranscoderList {
         new GenericTranscoderEntry("UTF-8", "UTF8-SoftBank", 24060, "Emoji", 1, 4, 6, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("stateless-ISO-2022-JP-KDDI", "UTF8-KDDI", 33996, "EmojiIso2022Kddi", 1, 3, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF8-KDDI", "stateless-ISO-2022-JP-KDDI", 76404, "EmojiIso2022Kddi", 1, 4, 3, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("ISO-2022-JP-KDDI", "stateless-ISO-2022-JP-KDDI", 56, "EmojiIso2022Kddi", 1, 3, 3, AsciiCompatibility.DECODER, 1),
-        new GenericTranscoderEntry("stateless-ISO-2022-JP-KDDI", "ISO-2022-JP-KDDI", 108, "EmojiIso2022Kddi", 1, 3, 5, AsciiCompatibility.ENCODER, 1),
         new GenericTranscoderEntry("SJIS-DOCOMO", "UTF8-DOCOMO", 39616, "EmojiSjisDocomo", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF8-DOCOMO", "SJIS-DOCOMO", 84704, "EmojiSjisDocomo", 1, 4, 2, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("SJIS-KDDI", "UTF8-KDDI", 39616, "EmojiSjisKddi", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
@@ -257,22 +267,9 @@ final class TranscoderList {
         new GenericTranscoderEntry("UTF8-SoftBank", "SJIS-SoftBank", 84704, "EmojiSjisSoftbank", 1, 4, 2, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("", "amp_escape", 8, "Escape", 1, 1, 5, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("", "xml_text_escape", 32, "Escape", 1, 1, 5, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("", "xml_attr_content_escape", 60, "Escape", 1, 1, 6, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("", "xml_attr_quote", 72, "Escape", 1, 1, 7, AsciiCompatibility.ENCODER, 1),
-        new GenericTranscoderEntry("GB18030", "UTF-8", 57668, "Gb18030", 1, 4, 4, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "GB18030", 115576, "Gb18030", 1, 4, 4, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("", "xml_attr_content_escape", 64, "Escape", 1, 1, 6, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("GBK", "UTF-8", 89284, "Gbk", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF-8", "GBK", 182912, "Gbk", 1, 4, 2, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("ISO-2022-JP", "stateless-ISO-2022-JP", 56, "Iso2022", 1, 3, 3, AsciiCompatibility.DECODER, 1),
-        new GenericTranscoderEntry("stateless-ISO-2022-JP", "ISO-2022-JP", 108, "Iso2022", 1, 3, 5, AsciiCompatibility.ENCODER, 1),
-        new GenericTranscoderEntry("stateless-ISO-2022-JP", "EUC-JP", 128, "Iso2022", 1, 3, 2, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("EUC-JP", "stateless-ISO-2022-JP", 192, "Iso2022", 1, 3, 3, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("CP50220", "cp51932", 244, "Iso2022", 1, 3, 3, AsciiCompatibility.DECODER, 1),
-        new GenericTranscoderEntry("CP50221", "cp51932", 244, "Iso2022", 1, 3, 3, AsciiCompatibility.DECODER, 1),
-        new GenericTranscoderEntry("CP51932", "CP50221", 268, "Iso2022", 1, 3, 5, AsciiCompatibility.ENCODER, 1),
-        new GenericTranscoderEntry("CP51932", "CP50220", 268, "Iso2022", 1, 3, 5, AsciiCompatibility.ENCODER, 3),
-        new GenericTranscoderEntry("EUC-JP", "Shift_JIS", 88, "Japanese", 1, 3, 2, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("Shift_JIS", "EUC-JP", 132, "Japanese", 1, 2, 2, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("EUC-JP", "UTF-8", 54488, "JapaneseEuc", 1, 3, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("eucJP-ms", "UTF-8", 64480, "JapaneseEuc", 1, 3, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("CP51932", "UTF-8", 66380, "JapaneseEuc", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
@@ -289,6 +286,8 @@ final class TranscoderList {
         new GenericTranscoderEntry("EUC-KR", "UTF-8", 78500, "Korean", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF-8", "CP949", 126176, "Korean", 1, 4, 2, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("CP949", "UTF-8", 196644, "Korean", 1, 2, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("", "crlf_newline", 20, "Newline", 1, 1, 2, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("", "cr_newline", 36, "Newline", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("US-ASCII", "UTF-8", 8, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF-8", "US-ASCII", 132, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("ASCII-8BIT", "UTF-8", 148, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
@@ -335,82 +334,108 @@ final class TranscoderList {
         new GenericTranscoderEntry("UTF-8", "WINDOWS-1253", 21152, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("WINDOWS-1254", "UTF-8", 21652, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
         new GenericTranscoderEntry("UTF-8", "WINDOWS-1254", 21768, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("WINDOWS-1255", "UTF-8", 22204, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "WINDOWS-1255", 22976, "SingleByte", 1, 4, 3, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("WINDOWS-1256", "UTF-8", 23500, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "WINDOWS-1256", 24244, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("WINDOWS-1257", "UTF-8", 24724, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "WINDOWS-1257", 24944, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM437", "UTF-8", 25468, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM437", 26304, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM775", "UTF-8", 26828, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM775", 27472, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM737", "UTF-8", 27996, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM737", 28508, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM852", "UTF-8", 29032, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM852", 29648, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM855", "UTF-8", 30172, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM855", 30724, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM857", "UTF-8", 31240, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM857", 31752, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM860", "UTF-8", 32276, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM860", 32664, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM861", "UTF-8", 33188, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM861", 33500, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM862", "UTF-8", 34024, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM862", 34268, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM863", "UTF-8", 34792, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM863", 35172, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM865", "UTF-8", 35696, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM865", 36008, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM866", "UTF-8", 36532, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM866", 36988, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("IBM869", "UTF-8", 37480, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "IBM869", 37996, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACCROATIAN", "UTF-8", 38520, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACCROATIAN", 39352, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACCYRILLIC", "UTF-8", 39876, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACCYRILLIC", 40580, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACGREEK", "UTF-8", 41104, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACGREEK", 41804, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACICELAND", "UTF-8", 42328, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACICELAND", 43044, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACROMAN", "UTF-8", 43568, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACROMAN", 44052, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACROMANIA", "UTF-8", 44576, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACROMANIA", 44952, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACTURKISH", "UTF-8", 45472, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACTURKISH", 45828, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("MACUKRAINE", "UTF-8", 46352, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "MACUKRAINE", 46576, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("KOI8-U", "UTF-8", 47100, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "KOI8-U", 47884, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("KOI8-R", "UTF-8", 48408, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "KOI8-R", 48940, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("TIS-620", "UTF-8", 49304, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "TIS-620", 49348, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("CP850", "UTF-8", 49872, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "CP850", 50420, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("CP852", "UTF-8", 29032, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "CP852", 29648, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("CP855", "UTF-8", 30172, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "CP855", 30724, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF-8", "UTF8-MAC", 52420, "Utf8Mac", 1, 4, 9, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("UTF8-MAC", "UTF-8", 52544, "Utf8Mac", 1, 4, 10, AsciiCompatibility.ENCODER, 0),
-        new GenericTranscoderEntry("UTF-16BE", "UTF-8", 188, "Utf1632", 2, 4, 4, AsciiCompatibility.DECODER, 0),
-        new GenericTranscoderEntry("UTF-8", "UTF-16BE", 416, "Utf1632", 1, 4, 4, AsciiCompatibility.ENCODER, 0),
-        new GenericTranscoderEntry("UTF-16LE", "UTF-8", 52, "Utf1632", 2, 4, 4, AsciiCompatibility.DECODER, 0),
-        new GenericTranscoderEntry("UTF-8", "UTF-16LE", 416, "Utf1632", 1, 4, 4, AsciiCompatibility.ENCODER, 0),
-        new GenericTranscoderEntry("UTF-32BE", "UTF-8", 252, "Utf1632", 4, 4, 4, AsciiCompatibility.DECODER, 0),
-        new GenericTranscoderEntry("UTF-8", "UTF-32BE", 416, "Utf1632", 1, 4, 4, AsciiCompatibility.ENCODER, 0),
-        new GenericTranscoderEntry("UTF-32LE", "UTF-8", 128, "Utf1632", 4, 4, 4, AsciiCompatibility.DECODER, 0),
-        new GenericTranscoderEntry("UTF-8", "UTF-32LE", 416, "Utf1632", 1, 4, 4, AsciiCompatibility.ENCODER, 0),
-        new GenericTranscoderEntry("UTF-16", "UTF-8", 276, "Utf1632", 2, 4, 4, AsciiCompatibility.DECODER, 1),
-        new GenericTranscoderEntry("UTF-32", "UTF-8", 300, "Utf1632", 4, 4, 4, AsciiCompatibility.DECODER, 1),
-        new GenericTranscoderEntry("UTF-8", "UTF-16", 416, "Utf1632", 1, 4, 4, AsciiCompatibility.ENCODER, 1),
-        new GenericTranscoderEntry("UTF-8", "UTF-32", 416, "Utf1632", 1, 4, 4, AsciiCompatibility.ENCODER, 1),
-        new GenericTranscoderEntry("", "universal_newline", 4, "Newline", 1, 1, 2, AsciiCompatibility.CONVERTER, 2),
-        new GenericTranscoderEntry("", "crlf_newline", 20, "Newline", 1, 1, 2, AsciiCompatibility.CONVERTER, 0),
-        new GenericTranscoderEntry("", "cr_newline", 36, "Newline", 1, 1, 1, AsciiCompatibility.CONVERTER, 0)
+        new GenericTranscoderEntry("WINDOWS-1255", "UTF-8", 22208, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "WINDOWS-1255", 22984, "SingleByte", 1, 4, 3, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("WINDOWS-1256", "UTF-8", 23508, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "WINDOWS-1256", 24252, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("WINDOWS-1257", "UTF-8", 24732, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "WINDOWS-1257", 24952, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM437", "UTF-8", 25476, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM437", 26312, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM720", "UTF-8", 26808, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM720", 27288, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM737", "UTF-8", 27812, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM737", 28300, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM775", "UTF-8", 28824, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM775", 29468, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM852", "UTF-8", 29992, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM852", 30608, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM855", "UTF-8", 31132, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM855", 31684, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM857", "UTF-8", 32200, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM857", 32712, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM860", "UTF-8", 33236, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM860", 33624, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM861", "UTF-8", 34148, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM861", 34460, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM862", "UTF-8", 34984, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM862", 35228, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM863", "UTF-8", 35752, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM863", 36132, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM864", "UTF-8", 36644, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM864", 37504, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM865", "UTF-8", 38028, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM865", 38340, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM866", "UTF-8", 38864, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM866", 39320, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("IBM869", "UTF-8", 39812, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "IBM869", 40328, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACCROATIAN", "UTF-8", 40852, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACCROATIAN", 41684, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACCYRILLIC", "UTF-8", 42208, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACCYRILLIC", 42912, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACGREEK", "UTF-8", 43436, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACGREEK", 44136, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACICELAND", "UTF-8", 44660, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACICELAND", 45376, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACROMAN", "UTF-8", 45900, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACROMAN", 46384, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACROMANIA", "UTF-8", 46908, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACROMANIA", 47284, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACTURKISH", "UTF-8", 47804, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACTURKISH", 48160, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("MACUKRAINE", "UTF-8", 48684, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "MACUKRAINE", 48908, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("KOI8-U", "UTF-8", 49432, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "KOI8-U", 50216, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("KOI8-R", "UTF-8", 50740, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "KOI8-R", 51272, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("TIS-620", "UTF-8", 51636, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "TIS-620", 51680, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("CP850", "UTF-8", 52204, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "CP850", 52752, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("CP852", "UTF-8", 29992, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "CP852", 30608, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("CP855", "UTF-8", 31132, "SingleByte", 1, 1, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "CP855", 31684, "SingleByte", 1, 4, 1, AsciiCompatibility.CONVERTER, 0),
+        new GenericTranscoderEntry("UTF-8", "UTF8-MAC", 52420, "Utf8Mac", 1, 4, 9, AsciiCompatibility.CONVERTER, 0)
     };
+
+    public static Transcoder getInstance(String name) {
+        switch (name) {
+            case "From_CESU_8": return From_CESU_8_Transcoder.INSTANCE;
+            case "To_CESU_8": return To_CESU_8_Transcoder.INSTANCE;
+            case "Iso2022jp_kddi_decoder": return Iso2022jp_kddi_decoder_Transcoder.INSTANCE;
+            case "Iso2022jp_kddi_encoder": return Iso2022jp_kddi_encoder_Transcoder.INSTANCE;
+            case "Escape_xml_attr_quote": return Escape_xml_attr_quote_Transcoder.INSTANCE;
+            case "From_GB18030": return From_GB18030_Transcoder.INSTANCE;
+            case "To_GB18030": return To_GB18030_Transcoder.INSTANCE;
+            case "Iso2022jp_decoder": return Iso2022jp_decoder_Transcoder.INSTANCE;
+            case "Iso2022jp_encoder": return Iso2022jp_encoder_Transcoder.INSTANCE;
+            case "Stateless_iso2022jp_to_eucjp": return Stateless_iso2022jp_to_eucjp_Transcoder.INSTANCE;
+            case "Eucjp_to_stateless_iso2022jp": return Eucjp_to_stateless_iso2022jp_Transcoder.INSTANCE;
+            case "Cp50220_decoder": return Cp50220_decoder_Transcoder.INSTANCE;
+            case "Cp50221_decoder": return Cp50221_decoder_Transcoder.INSTANCE;
+            case "Cp50221_encoder": return Cp50221_encoder_Transcoder.INSTANCE;
+            case "Cp50220_encoder": return Cp50220_encoder_Transcoder.INSTANCE;
+            case "Eucjp2sjis": return Eucjp2sjis_Transcoder.INSTANCE;
+            case "Sjis2eucjp": return Sjis2eucjp_Transcoder.INSTANCE;
+            case "Universal_newline": return Universal_newline_Transcoder.INSTANCE;
+            case "Lf_newline": return Universal_newline_Transcoder.INSTANCE;
+            case "From_UTF8_MAC": return From_UTF8_MAC_Transcoder.INSTANCE;
+            case "From_UTF_16BE": return From_UTF_16BE_Transcoder.INSTANCE;
+            case "To_UTF_16BE": return To_UTF_16BE_Transcoder.INSTANCE;
+            case "From_UTF_16LE": return From_UTF_16LE_Transcoder.INSTANCE;
+            case "To_UTF_16LE": return To_UTF_16LE_Transcoder.INSTANCE;
+            case "From_UTF_32BE": return From_UTF_32BE_Transcoder.INSTANCE;
+            case "To_UTF_32BE": return To_UTF_32BE_Transcoder.INSTANCE;
+            case "From_UTF_32LE": return From_UTF_32LE_Transcoder.INSTANCE;
+            case "To_UTF_32LE": return To_UTF_32LE_Transcoder.INSTANCE;
+            case "From_UTF_16": return From_UTF_16_Transcoder.INSTANCE;
+            case "From_UTF_32": return From_UTF_32_Transcoder.INSTANCE;
+            case "To_UTF_16": return To_UTF_16_Transcoder.INSTANCE;
+            case "To_UTF_32": return To_UTF_32_Transcoder.INSTANCE;
+            default: return Transcoder.load(name);
+        }
+    }
 }

@@ -1,17 +1,15 @@
 package org.jcodings.specific;
 
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
 import org.jcodings.Ptr;
 import org.jcodings.transcode.EConv;
 import org.jcodings.transcode.EConvFlags;
 import org.jcodings.transcode.EConvResult;
 import org.jcodings.transcode.TranscoderDB;
-import org.jcodings.transcode.Transcoding;
 import org.junit.Assert;
 import org.junit.Test;
-import sun.nio.cs.ext.ISO2022_JP;
-
-import java.nio.charset.Charset;
-import java.util.Arrays;
 
 /**
  * Created by headius on 2/25/14.
@@ -19,7 +17,7 @@ import java.util.Arrays;
 public class TestEConv {
     @Test
     public void testUTF8toUTF16() throws Exception {
-        EConv econv = TranscoderDB.open("UTF-8".getBytes(), "UTF-16".getBytes(), 0);
+        EConv econv = TranscoderDB.open("UTF-8", "UTF-16", 0);
 
         byte[] src = "foo".getBytes("UTF-8");
         byte[] dest = new byte["foo".getBytes("UTF-16").length];
@@ -63,6 +61,18 @@ public class TestEConv {
         econv.convert(src, new Ptr(0), 7, dest, new Ptr(0), dest.length, 0);
 
         Assert.assertArrayEquals("foo\rbar".getBytes(), dest);
+    }
+
+    @Test
+    public void testLfNewline() throws Exception {
+        EConv econv = TranscoderDB.open("".getBytes(), "".getBytes(), EConvFlags.LF_NEWLINE_DECORATOR);
+
+        byte[] src = "foo\nbar\r\nbaz".getBytes();
+        byte[] dest = new byte[11];
+
+        econv.convert(src, new Ptr(0), 12, dest, new Ptr(0), dest.length, 0);
+
+        Assert.assertArrayEquals("foo\nbar\nbaz".getBytes(), dest);
     }
 
     @Test

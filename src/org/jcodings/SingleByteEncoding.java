@@ -19,27 +19,16 @@
  */
 package org.jcodings;
 
-import org.jcodings.exception.EncodingException;
-import org.jcodings.exception.ErrorMessages;
+import org.jcodings.exception.ErrorCodes;
 
 public abstract class SingleByteEncoding extends AbstractEncoding {
 
+    public static final int MAX_BYTE = 0xff;
     protected final byte[] LowerCaseTable;
-    protected int codeSize = 0xff;
 
     protected SingleByteEncoding(String name, short[] CTypeTable, byte[] LowerCaseTable) {
         super(name, 1, 1, CTypeTable);
         this.LowerCaseTable = LowerCaseTable;
-    }
-
-    protected SingleByteEncoding(String name, short[] CTypeTable, byte[] LowerCaseTable, boolean isDummy) {
-        super(name, 1, 1, CTypeTable, isDummy);
-        this.LowerCaseTable = LowerCaseTable;
-    }
-    
-    protected SingleByteEncoding(String name, short[] CTypeTable, byte[] LowerCaseTable, boolean isDummy, int codeSize) {
-        this(name, CTypeTable, LowerCaseTable, isDummy);
-        this.codeSize = codeSize;
     }
 
     /** onigenc_single_byte_mbc_enc_len
@@ -65,6 +54,11 @@ public abstract class SingleByteEncoding extends AbstractEncoding {
     }
     // onigenc_is_mbc_newline_0x0a here
 
+    @Override
+    public int caseMap(IntHolder flagP, byte[] bytes, IntHolder pp, int end, byte[] to, int toP, int toEnd) {
+        return singleByteAsciiOnlyCaseMap(flagP, bytes, pp, end, to, toP, toEnd);
+    }
+
     /** onigenc_single_byte_mbc_to_code
      */
     @Override
@@ -76,21 +70,16 @@ public abstract class SingleByteEncoding extends AbstractEncoding {
      */
     @Override
     public int codeToMbcLength(int code) {
-        if (Config.VANILLA) {
-            if (code <= codeSize) return 1;
-            throw new EncodingException(ErrorMessages.ERR_INVALID_CODE_POINT_VALUE);
-        } else {
-            return 1;
-        }
+        return 1;
     }
 
     /** onigenc_single_byte_code_to_mbc
      */
     @Override
     public final int codeToMbc(int code, byte[] bytes, int p) {
-        if (code > codeSize) throw new EncodingException("out of range char");
-        
-        bytes[p] = (byte)(code & 0xff); // c implementation also uses mask here
+        if (code > MAX_BYTE) return ErrorCodes.ERR_TOO_BIG_WIDE_CHAR_VALUE;
+
+        bytes[p] = (byte)code;
         return 1;
     }
 

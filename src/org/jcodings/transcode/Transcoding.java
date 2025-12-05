@@ -21,6 +21,8 @@ package org.jcodings.transcode;
 
 import org.jcodings.Ptr;
 
+import static java.lang.Byte.toUnsignedInt;
+
 public class Transcoding implements TranscodingInstruction {
     public Transcoding(Transcoder transcoder, int flags) {
         this.transcoder = transcoder;
@@ -37,23 +39,23 @@ public class Transcoding implements TranscodingInstruction {
     }
 
     public final Transcoder transcoder;
-    int flags;
+    private int flags;
 
-    int resumePosition;
-    int nextTable;
-    int nextInfo;
-    byte nextByte;
-    int outputIndex;
+    private int resumePosition;
+    private int nextTable;
+    private int nextInfo;
+    private byte nextByte;
+    private int outputIndex;
 
     int recognizedLength, readAgainLength;
 
     final byte[] readBuf;
 
-    int writeBuffOff, writeBuffLen;
-    final byte[] writeBuf;
+    private int writeBuffOff, writeBuffLen;
+    private final byte[] writeBuf;
     final byte[] state;
 
-    EConvResult suspendResult;
+    private EConvResult suspendResult;
 
     void close() {
         transcoder.stateFinish(state);
@@ -105,11 +107,11 @@ public class Transcoding implements TranscodingInstruction {
         return transcodeRestartable0(in, inStart, out, outStart, inStop, outStop, opt);
     }
 
-    int inCharStart;
-    byte[] inBytes;
-    int inP;
+    private int inCharStart;
+    private byte[] inBytes;
+    private int inP;
 
-    Ptr inPos;
+    private Ptr inPos;
 
     private static int STR1_LENGTH(byte[] bytes, int byteaddr) {
         return bytes[byteaddr] + 4;
@@ -157,7 +159,7 @@ public class Transcoding implements TranscodingInstruction {
                     nextByte = in_bytes[in_p++];
                     // fall through
                 case FOLLOW_BYTE: // follow_byte:
-                    if ((nextByte & 0xFF) < BL_MIN_BYTE(this) || BL_MAX_BYTE(this) < (nextByte & 0xFF)) {
+                    if (toUnsignedInt(nextByte) < BL_MIN_BYTE(this) || BL_MAX_BYTE(this) < toUnsignedInt(nextByte)) {
                         nextInfo = INVALID;
                     } else {
                         nextInfo = BL_ACTION(this, nextByte);
@@ -642,19 +644,19 @@ public class Transcoding implements TranscodingInstruction {
     }
 
     public static int BL_MIN_BYTE(Transcoding tc) {
-        return tc.transcoder.byteArray[BL_BASE(tc)] & 0xFF;
+        return toUnsignedInt(tc.transcoder.byteArray[BL_BASE(tc)]);
     }
 
     public static int BL_MAX_BYTE(Transcoding tc) {
-        return tc.transcoder.byteArray[BL_BASE(tc) + 1] & 0xFF;
+        return toUnsignedInt(tc.transcoder.byteArray[BL_BASE(tc) + 1]);
     }
 
     public static int BL_OFFSET(Transcoding tc, int b) {
-        return tc.transcoder.byteArray[BL_BASE(tc) + 2 + b - BL_MIN_BYTE(tc)] & 0xFF;
+        return toUnsignedInt(tc.transcoder.byteArray[BL_BASE(tc) + 2 + b - BL_MIN_BYTE(tc)]);
     }
 
     public static int BL_ACTION(Transcoding tc, byte b) {
-        return tc.transcoder.intArray[BL_INFO(tc) + BL_OFFSET(tc, b & 0xFF)];
+        return tc.transcoder.intArray[BL_INFO(tc) + BL_OFFSET(tc, toUnsignedInt(b))];
     }
 
     public static byte getGB4bt0(int a) {
@@ -666,7 +668,7 @@ public class Transcoding implements TranscodingInstruction {
     }
 
     public static byte getGB4bt2(int a) {
-        return (byte)(a >>> 160);
+        return (byte)(a >>> 16);
     }
 
     public static byte getGB4bt3(int a) {

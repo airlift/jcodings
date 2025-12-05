@@ -22,7 +22,7 @@ package org.jcodings;
 import org.jcodings.ascii.AsciiTables;
 import org.jcodings.constants.PosixBracket;
 import org.jcodings.exception.CharacterPropertyException;
-import org.jcodings.exception.ErrorMessages;
+import org.jcodings.exception.EncodingError;
 
 abstract class AbstractEncoding extends Encoding {
 
@@ -30,11 +30,6 @@ abstract class AbstractEncoding extends Encoding {
 
     protected AbstractEncoding(String name, int minLength, int maxLength, short[]CTypeTable) {
         super(name, minLength, maxLength);
-        this.CTypeTable = CTypeTable;
-    }
-
-    protected AbstractEncoding(String name, int minLength, int maxLength, short[]CTypeTable, boolean isDummy) {
-        super(name, minLength, maxLength, isDummy);
         this.CTypeTable = CTypeTable;
     }
 
@@ -55,7 +50,7 @@ abstract class AbstractEncoding extends Encoding {
      */
     @Override
     public boolean isNewLine(byte[]bytes, int p, int end) {
-        return p < end ? bytes[p] == (byte)0x0a : false;
+        return p < end ? bytes[p] == Encoding.NEW_LINE : false;
     }
 
     protected final int asciiMbcCaseFold(int flag, byte[]bytes, IntHolder pp, int end, byte[]lower) {
@@ -90,16 +85,15 @@ abstract class AbstractEncoding extends Encoding {
         asciiApplyAllCaseFold(flag, fun, arg);
     }
 
-    protected static final CaseFoldCodeItem[] EMPTY_FOLD_CODES = new CaseFoldCodeItem[]{};
     protected final CaseFoldCodeItem[]asciiCaseFoldCodesByString(int flag, byte[]bytes, int p, int end) {
         int b = bytes[p] & 0xff;
 
         if (0x41 <= b && b <= 0x5a) {
-            return new CaseFoldCodeItem[]{new CaseFoldCodeItem(1, 1, new int[]{b + 0x20})};
+            return new CaseFoldCodeItem[]{CaseFoldCodeItem.create(1, b + 0x20)};
         } else if (0x61 <= b && b <= 0x7a) {
-            return new CaseFoldCodeItem[]{new CaseFoldCodeItem(1, 1, new int[]{b - 0x20})};
+            return new CaseFoldCodeItem[]{CaseFoldCodeItem.create(1, b - 0x20)};
         } else {
-            return EMPTY_FOLD_CODES;
+            return CaseFoldCodeItem.EMPTY_FOLD_CODES;
         }
     }
 
@@ -110,6 +104,58 @@ abstract class AbstractEncoding extends Encoding {
         return asciiCaseFoldCodesByString(flag, bytes, p, end);
     }
 
+    /** onigenc_ascii_only_case_map / onigenc_single_byte_ascii_only_case_map
+     */
+    int asciiOnlyCaseMap(IntHolder flagP, byte[]bytes, IntHolder pp, int end, byte[]to, int toP, int toEnd) {
+        int toStart = toP;
+        int flags = flagP.value;
+
+        while (pp.value < end && toP < toEnd) {
+            // specialize for singlebyte ?
+            int length = length(bytes, pp.value, end);
+            if (length < 0) return length;
+            int code = mbcToCode(bytes, pp.value, end);
+            pp.value += length;
+
+            if (code >= 'a' && code <= 'z' && ((flags & Config.CASE_UPCASE) != 0)) {
+                flags |= Config.CASE_MODIFIED;
+                code += 'A' - 'a';
+            } else if (code >= 'A' && code <= 'Z' && ((flags & (Config.CASE_DOWNCASE | Config.CASE_FOLD)) != 0)) {
+                flags |= Config.CASE_MODIFIED;
+                code += 'a' - 'A';
+            }
+            toP += codeToMbc(code, to, toP);
+            if ((flags & Config.CASE_TITLECASE) != 0) {
+                flags ^= (Config.CASE_UPCASE | Config.CASE_DOWNCASE | Config.CASE_TITLECASE);
+            }
+        }
+        flagP.value = flags;
+        return toP - toStart;
+    }
+
+    int singleByteAsciiOnlyCaseMap(IntHolder flagP, byte[]bytes, IntHolder pp, int end, byte[]to, int toP, int toEnd) {
+        int toStart = toP;
+        int flags = flagP.value;
+
+        while (pp.value < end && toP < toEnd) {
+            int code = bytes[pp.value++] & 0xff;
+
+            if (code >= 'a' && code <= 'z' && ((flags & Config.CASE_UPCASE) != 0)) {
+                flags |= Config.CASE_MODIFIED;
+                code += 'A' - 'a';
+            } else if (code >= 'A' && code <= 'Z' && ((flags & (Config.CASE_DOWNCASE | Config.CASE_FOLD)) != 0)) {
+                flags |= Config.CASE_MODIFIED;
+                code += 'a' - 'A';
+            }
+            to[toP++] = (byte)code;
+            if ((flags & Config.CASE_TITLECASE) != 0) {
+                flags ^= (Config.CASE_UPCASE | Config.CASE_DOWNCASE | Config.CASE_TITLECASE);
+            }
+        }
+        flagP.value = flags;
+        return toP - toStart;
+    }
+
     /** onigenc_minimum_property_name_to_ctype
      *  notably overridden by unicode encodings
      */
@@ -117,6 +163,6 @@ abstract class AbstractEncoding extends Encoding {
     public int propertyNameToCType(byte[]bytes, int p, int end) {
         Integer ctype = PosixBracket.PBSTableUpper.get(bytes, p, end);
         if (ctype != null) return ctype;
-        throw new CharacterPropertyException(ErrorMessages.ERR_INVALID_CHAR_PROPERTY_NAME, new String(bytes, p, end - p));
+        throw new CharacterPropertyException(EncodingError.ERR_INVALID_CHAR_PROPERTY_NAME, bytes, p, end - p);
     }
 }

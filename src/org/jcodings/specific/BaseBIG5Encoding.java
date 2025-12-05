@@ -20,31 +20,25 @@
 package org.jcodings.specific;
 
 import org.jcodings.CanBeTrailTableEncoding;
-import org.jcodings.Config;
 import org.jcodings.IntHolder;
 import org.jcodings.ascii.AsciiTables;
 
 public abstract class BaseBIG5Encoding extends CanBeTrailTableEncoding {
-
-    private final int transIndex;
+    private final int[]TransBase;
 
     protected BaseBIG5Encoding(String name, int[]EncLen, int transIndex) {
         super(name, 1, 2, EncLen, BIG5Trans, AsciiTables.AsciiCtypeTable, BIG5_CAN_BE_TRAIL_TABLE);
-        this.transIndex = transIndex;
+        TransBase = Trans[transIndex];
     }
 
     @Override
     public int length(byte[]bytes, int p, int end) {
-        if (Config.VANILLA){
-            return length(bytes[p]);
-        } else {
-            int b = bytes[p++] & 0xff;
-            int s = Trans[transIndex][b];
-            if (s < 0) return s == A ? 1 : CHAR_INVALID;
-            if (p == end) return missing(EncLen[b] - 1);
-            s = Trans[s][bytes[p] & 0xff];
-            return s == A ? 2 : CHAR_INVALID;
-        }
+        int b = bytes[p++] & 0xff;
+        int s = TransBase[b];
+        if (s < 0) return s == A ? 1 : CHAR_INVALID;
+        if (p == end) return missing(EncLen[b] - 1);
+        s = Trans[s][bytes[p] & 0xff];
+        return s == A ? 2 : CHAR_INVALID;
     }
 
     @Override
@@ -96,7 +90,7 @@ public abstract class BaseBIG5Encoding extends CanBeTrailTableEncoding {
         true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false
     };
 
-    private static final int BIG5Trans[][] = Config.VANILLA ? null : new int[][]{
+    private static final int BIG5Trans[][] = new int[][]{
         { /* S0   0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f */
           /* 0 */ A, A, A, A, A, A, A, A, A, A, A, A, A, A, A, A,
           /* 1 */ A, A, A, A, A, A, A, A, A, A, A, A, A, A, A, A,

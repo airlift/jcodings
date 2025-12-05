@@ -23,7 +23,6 @@ import static org.jcodings.transcode.EConv.NULL_STRING;
 import static org.jcodings.util.CaseInsensitiveBytesHash.caseInsensitiveEquals;
 
 import java.util.Arrays;
-import java.util.Iterator;
 
 import org.jcodings.ObjPtr;
 import org.jcodings.exception.ErrorMessages;
@@ -56,7 +55,7 @@ public class TranscoderDB implements EConvFlags {
         public Transcoder getTranscoder() {
             if (transcoder == null) {
                 if (transcoderClass != null) {
-                    transcoder = Transcoder.load(transcoderClass);
+                    transcoder = TranscoderList.getInstance(transcoderClass);
                 } else {
                     GenericTranscoderEntry[] list = TranscoderList.GENERIC_LIST;
                     for (int i = 0; i < list.length; i++) {
@@ -108,8 +107,8 @@ public class TranscoderDB implements EConvFlags {
     }
 
     /* declare_transcoder */
-    static void declare(byte[] source, byte[] destination, String transcoderClass) {
-        Entry entry = makeEntry(source, destination);
+    static void declare(String source, String destination, String transcoderClass) {
+        Entry entry = makeEntry(source.getBytes(), destination.getBytes());
         entry.transcoderClass = transcoderClass;
     }
 
@@ -220,6 +219,7 @@ public class TranscoderDB implements EConvFlags {
             numTrans = searchPath(source, destination, new SearchPathCallback() {
                 int additional = 0;
 
+                @Override
                 public void call(byte[] source, byte[] destination, int depth) {
                     if (lentries.p == null) lentries.p = new Entry[depth + 1 + additional];
                     lentries.p[depth] = getEntry(source, destination);
@@ -247,6 +247,7 @@ public class TranscoderDB implements EConvFlags {
         case UNIVERSAL_NEWLINE_DECORATOR:
         case CRLF_NEWLINE_DECORATOR:
         case CR_NEWLINE_DECORATOR:
+        case LF_NEWLINE_DECORATOR:
         case 0:
             break;
         default:
@@ -263,9 +264,14 @@ public class TranscoderDB implements EConvFlags {
 
         if ((ecflags & CRLF_NEWLINE_DECORATOR) != 0) decorators[numDecorators++] = "crlf_newline".getBytes();
         if ((ecflags & CR_NEWLINE_DECORATOR) != 0) decorators[numDecorators++] = "cr_newline".getBytes();
+        if ((ecflags & LF_NEWLINE_DECORATOR) != 0) decorators[numDecorators++] = "lf_newline".getBytes();
         if ((ecflags & UNIVERSAL_NEWLINE_DECORATOR) != 0) decorators[numDecorators++] = "universal_newline".getBytes();
 
         return numDecorators;
+    }
+
+    public static EConv open(String source, String destination, int ecflags) {
+        return open(source.getBytes(), destination.getBytes(), ecflags);
     }
 
     /* rb_econv_open */
@@ -308,11 +314,6 @@ public class TranscoderDB implements EConvFlags {
     }
 
     static {
-        String[][] transList = TranscoderList.LIST;
-
-        for (int i = 0; i < transList.length; i++) {
-            String[] trans = transList[i];
-            declare(trans[0].getBytes(), trans[1].getBytes(), trans[2]);
-        }
+        TranscoderList.load();
     }
 }
